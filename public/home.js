@@ -2,9 +2,10 @@
 // (src/service.js dashboard): what needs attention, totals, recent sessions, open practice targets, the best lap per
 // driving day for your most driven cars and tracks, and your records. Every number links to where it comes from.
 import { mountOneThing } from './simple.js';
-import { esc, api, fmt, fmtGap, prettyName, emptyHtml, info, getMirror, beatIt } from './util.js';
+import { esc, api, fmt, fmtGap, prettyName, emptyHtml, info, beatIt } from './util.js';
 import { mountChallenge } from './challenge.js';
 import { thumbUrl } from './garage.js';
+import { circuitSvg, bindCircuit, speedKey, circuitSlot, mountCircuits, gaugeSvg, dayBars, medalSvg } from './art.js';
 
 const when = (t) => new Date(t).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const dayTxt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -53,22 +54,24 @@ export async function viewHome(view, cleanup) {
     return;
   }
 
-  const tile = (k, v, sub = '', href = null) => `<${href ? `a href="${href}"` : 'div'} class="card stat">${`<span class="k">${k}</span><span class="v">${v}</span>${sub ? `<span class="muted s">${sub}</span>` : ''}`}</${href ? 'a' : 'div'}>`;
+  const tile = (k, v, sub = '', href = null, art = '') => `<${href ? `a href="${href}"` : 'div'} class="card stat${art ? ' has-art' : ''}">${`<span class="k">${k}</span><span class="v">${v}</span>${sub ? `<span class="muted s">${sub}</span>` : ''}${art}`}</${href ? 'a' : 'div'}>`;
   const tiles = `<div class="home-tiles">
-    ${tile('Laps', `${T.validLaps}<small> / ${T.laps}</small>`, 'valid of all laps', '#/?by=date')}
+    ${tile('Laps', `${T.validLaps}<small> / ${T.laps}</small>`, 'valid of all laps', '#/?by=date', gaugeSvg((100 * T.validLaps) / T.laps))}
     ${tile('Sessions', T.sessions, `${plural(T.combos, 'car and track')}`, '#/')}
     ${tile('Time in laps', hours(T.drivingMs), `saved laps, over ${plural(T.days, 'day')}`)}
-    ${tile('Last 7 days', plural(T.last7, 'lap'), `${plural(T.last30, 'lap')} in 30 days`)}
+    ${tile('Last 7 days', plural(T.last7, 'lap'), `${plural(T.last30, 'lap')} in 30 days`, null, dayBars(T.perDay))}
     ${tile('Last lap', ago(T.lastAt), d.recording ? '<span class="pos-live">recording now</span>' : '')}</div>`;
 
   // where you are now: the last session as the hero, then one card with what to do next (objective, targets, next step)
   const hero = heroHtml(d);
   const next = nextHtml(d);
 
+  // the lap each little circuit is drawn from: your best on that car and track
+  const bestLap = (x) => d.records.find((c) => c.track === x.track && c.layout === x.layout && c.car === x.car)?.bestLapId;
   const sessions = `<div class="card"><div class="row"><h2 style="margin:0">Recent sessions</h2><span class="spacer"></span><a href="#/?by=date">All sessions ›</a></div>
     <ul class="home-list">${d.recentSessions.map((s) => {
       const r = s.report;
-      return `<li><a href="#/report?session=${s.id}">
+      return `<li><a href="#/report?session=${s.id}">${circuitSlot(bestLap(s), 52)}
         <span class="hl-main">${combo(s)}<span class="muted"> · ${esc(prettyName(s.car))}</span><span class="hl-sub muted">${esc(when(s.startedAt))} · ${plural(s.laps, 'lap')}${s.validLaps !== s.laps ? `, ${s.validLaps} valid` : ''}</span></span>
         <span class="hl-num">${s.bestMs != null ? `<b class="${r?.newPb ? 'best' : ''}">${fmt(s.bestMs)}</b>` : '<span class="muted">no valid lap</span>'}
           <span class="hl-sub">${r?.newPb ? '<span class="badge best">New PB</span>' : r?.bestDeltaMs != null ? `<span class="${r.bestDeltaMs <= 0 ? 'neg' : 'pos'}">${fmtGap(r.bestDeltaMs)}</span> <span class="muted">vs last time</span>` : ''}
@@ -93,10 +96,10 @@ export async function viewHome(view, cleanup) {
       <span class="hl-num">${g.challenge ? `<span class="badge chal">${esc(left(g.dueAt))}</span>` : ''}<span class="hl-sub muted">${esc(g.progressText)}</span></span></a></li>`).join('')}</ul>`
       : '<p class="muted" style="margin:8px 0 0">No open goals. Set one, or take a challenge suggested from your laps, on the <a href="#/development">Development</a> page.</p>'}
     <div class="row" style="margin-top:10px"><b>Achievements</b><span class="muted">${dev.achievements.unlocked} of ${dev.achievements.total}</span>${dev.achievements.fresh ? `<span class="badge best">${dev.achievements.fresh} new</span>` : ''}</div>
-    ${dev.achievements.recent.length ? `<div class="home-ach muted s">${dev.achievements.recent.map((a) => `<span title="${esc(a.text)}">★ <b>${esc(a.title)}</b> · ${esc(ago(a.unlockedAt))}</span>`).join('')}</div>` : ''}</div>` : '';
+    ${dev.achievements.recent.length ? `<div class="home-ach muted s">${dev.achievements.recent.map((a) => `<span title="${esc(a.text)}">${medalSvg(a)}<b>${esc(a.title)}</b> · ${esc(ago(a.unlockedAt))}</span>`).join('')}</div>` : ''}</div>` : '';
 
   const trends = d.trends.length ? `<h2 class="home-h">Best lap per day <span class="muted s">your most driven cars and tracks · lower is faster · <span class="dot-best" aria-hidden="true"></span> new personal best</span></h2>
-    <div class="home-trends">${d.trends.map((t, i) => `<div class="card"><div class="row"><b>${combo(t)}</b><span class="spacer"></span><a href="#/progress?combo=${encodeURIComponent(t.key)}" class="s">Progress ›</a></div>
+    <div class="home-trends">${d.trends.map((t, i) => `<div class="card"><div class="row">${circuitSlot(bestLap(t), 40)}<b>${combo(t)}</b><span class="spacer"></span><a href="#/progress?combo=${encodeURIComponent(t.key)}" class="s">Progress ›</a></div>
       <div class="muted s">${esc(prettyName(t.car))} · best <b class="best">${fmt(t.bestMs)}</b>${t.idealMs ? ` · ideal ${fmt(t.idealMs)}` : ''}</div>
       ${spark(t.days, i)}</div>`).join('')}</div>` : '';
 
@@ -116,6 +119,8 @@ export async function viewHome(view, cleanup) {
   if (d.hero?.key) { const [track, layout, car] = d.hero.key.split('|'); mountOneThing(view.querySelector('#homeOne'), { track, layout, car }, { title: 'One thing to fix' }); }
   mountChallenge(view.querySelector('#homeChallenge'), { compact: true }); // TL8: the week's challenge (hidden when the board has none)
   bindSparks(view, d.trends, cleanup);
+  bindCircuit(view.querySelector('.hero-art'), d.hero?.outline, d.hero?.corners);
+  mountCircuits(view);
   // the car render is optional: no render (a mod car, or the game's files can't be read) leaves the track alone
   view.querySelector('.hero-car-img')?.addEventListener('error', (e) => e.target.remove());
   // "Beat it": this car and track as a practice session in the game, right now; progress shows on the Race tab
@@ -151,28 +156,16 @@ function heroHtml(d) {
       <div class="hero-notes">${n?.tags?.length ? n.tags.map((t) => `<span class="tag-chip">${esc(t)}</span>`).join(' ') : ''}
         ${n?.note ? `<span class="muted s hn-note">“${esc(n.note)}”</span>` : `<a class="muted s" href="#/report?session=${s.id}&notes=1">Add a note or tags</a>`}</div>
     </div>
-    <div class="hero-art" aria-hidden="true">${h?.carId ? `<img class="hero-car-img" alt="" src="${thumbUrl(h.carId)}">` : ''}${outlineSvg(h?.outline)}</div>
+    <div class="hero-art" aria-hidden="true">${h?.carId ? `<img class="hero-car-img" alt="" src="${thumbUrl(h.carId)}">` : ''}${circuitSvg(h?.outline, h?.corners)}${speedKey(h?.outline)}</div>
   </section>`;
-}
-
-// the track from your best lap's positions: a dark road, the cyan line drawing itself in, a dot lapping it
-function outlineSvg(o) {
-  if (!o?.points?.length) return '';
-  const [sx, sy] = o.points[0], [ex, ey] = o.points.at(-1);
-  const path = `M${o.points.map((p) => p.join(',')).join('L')}${Math.hypot(ex - sx, ey - sy) < 60 ? 'Z' : ''}`;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return `<svg class="hero-map${getMirror() ? ' mirror' : ''}" viewBox="-80 -80 1160 1160" preserveAspectRatio="xMidYMid meet">
-    <path class="hm-road" d="${path}"/><path class="hm-line" d="${path}" pathLength="1"/>
-    <circle class="hm-start" cx="${sx}" cy="${sy}" r="15"/>
-    ${still ? '' : `<circle class="hm-car" r="13"><animateMotion dur="14s" begin="1.4s" repeatCount="indefinite" path="${path}"/></circle>`}</svg>`;
 }
 
 // ---------------------------------------------------------------- Simple: one thing to fix and a big Drive button
 function simpleHtml(d) {
   const record = d.records.find((c) => c.key === d.hero?.key);
-  const drive = record ? `<button class="go drive-big" data-beat="${esc(record.key)}" title="Start a practice session on this car and track in AC EVO now (90 minutes, clear weather, optimum grip)">Drive ▸</button>
+  const drive = record ? `<button class="go drive-big" data-beat="${esc(record.key)}" title="Start a practice session on this car and track in AC EVO now (90 minutes, clear weather, optimum grip)">Drive</button>
       <span class="muted s">${esc(prettyName(record.track))} ${esc(prettyName(record.layout))} · ${esc(prettyName(record.car))}</span>`
-    : '<a href="#/race"><button class="go drive-big">Drive ▸</button></a>';
+    : '<a href="#/race"><button class="go drive-big">Drive</button></a>';
   return `<div class="grid-2" data-simple><section class="card one-thing" id="homeOne">${d.hero?.key ? '' : '<h2>One thing to fix</h2><p class="muted" style="margin:0">Drive a few laps first.</p>'}</section>
     <section class="card"><h2>Drive</h2><p class="muted" style="margin:0 0 10px">Straight back on track with your last car and track, or pick another on Race.</p><div class="simple-actions">${drive}</div></section></div>`;
 }

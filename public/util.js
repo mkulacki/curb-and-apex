@@ -1,4 +1,6 @@
 // Shared browser helpers
+import { roadArt } from './art.js';
+
 export const $ = (s, el = document) => el.querySelector(s);
 export const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -85,7 +87,7 @@ export const stats = (vals) => {
 /** A card with a spinner, for a part of a page that is still loading. */
 export const loadingHtml = (text = 'Loading…') => `<div class="card state-loading" role="status"><span class="spinner"></span> ${esc(text)}</div>`;
 /** "Nothing here yet": title, a sentence (HTML, from the page itself) and an optional action (HTML). */
-export const emptyHtml = (title, body = '', action = '') => `<div class="card empty"><h2>${esc(title)}</h2>${body ? `<p class="muted">${body}</p>` : ''}${action ? `<div class="row">${action}</div>` : ''}</div>`;
+export const emptyHtml = (title, body = '', action = '') => `<div class="card empty">${roadArt()}<h2>${esc(title)}</h2>${body ? `<p class="muted">${body}</p>` : ''}${action ? `<div class="row">${action}</div>` : ''}</div>`;
 /** Something failed: what, a retry button (data-retry) and where to get help. */
 export const errorHtml = (err, { retry = true } = {}) => `<div class="card state-error" role="alert"><h2>This page could not be shown</h2>
   <p>${esc(err?.message || String(err))}</p>

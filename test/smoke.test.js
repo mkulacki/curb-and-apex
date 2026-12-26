@@ -129,6 +129,24 @@ test('home dashboard: data and what needs attention', async () => {
   assert.ok(d.development && Array.isArray(d.development.goals) && d.development.achievements.total > 10, 'goals and achievements for Home');
 });
 
+test('home graphics: the shape of the track with its speeds and corners, laps per day, the small circuits', async () => {
+  const { hero, totals } = await json('/api/dashboard');
+  assert.equal(totals.perDay.length, 7);
+  assert.deepEqual(totals.perDay.map((d) => d.day), totals.perDay.map((d) => d.day).sort(), 'oldest first, today last');
+  assert.equal(totals.perDay.reduce((n, d) => n + d.laps, 0), totals.last7, 'the bars add up to the number beside them');
+  const { points, speeds } = hero.outline;
+  assert.equal(speeds.length, points.length, 'one speed for each point');
+  assert.ok(speeds.every((v) => Number.isInteger(v) && v >= 0 && v < 500) && Math.max(...speeds) > Math.min(...speeds));
+  assert.ok(points.every(([x, y]) => x >= 0 && x <= 1000 && y >= 0 && y <= 1000));
+  assert.ok(hero.corners.length >= 3);
+  for (const c of hero.corners) assert.ok(c.name && c.from >= 0 && c.from <= c.at && c.at <= c.to && c.to <= 1, `${c.name}: shares of the lap, in order`);
+  const { combos } = await json('/api/overview');
+  const o = await json(`/api/laps/${combos[0].bestLapId}/outline`);
+  assert.ok(o.points.length > 10 && o.speeds.length === o.points.length);
+  assert.equal((await fetch(`${base}/api/laps/999999/outline`)).status, 404, 'no such lap: no drawing');
+  await get('/art.js');
+});
+
 test('development: goals, suggestions, achievements, weekends; planner refuses what it cannot start', async () => {
   const post = (p, body) => fetch(base + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   const d = await json('/api/development');

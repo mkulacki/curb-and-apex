@@ -639,6 +639,16 @@ const lastCheck = (pt) => { const known = (pt?.items || []).filter((t) => t.met 
 // No number is made up: a value that does not exist (no report, no valid lap) is null and the page says so.
 const DAY_MS = 86400e3;
 const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** Laps on each of the last n calendar days, oldest first, today last: [{day, laps}]. */
+function lapsPerDay(laps, now, n = 7) {
+  const by = new Map();
+  for (const l of laps) { const k = dayKey(l.recorded_at); by.set(k, (by.get(k) || 0) + 1); }
+  const today = new Date(now);
+  return Array.from({ length: n }, (_, i) => {
+    const day = dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - (n - 1 - i), 12)); // noon: safe when the clocks change
+    return { day, laps: by.get(day) || 0 };
+  });
+}
 export function dashboard({ now = Date.now(), recent = 5, trends = 3, trendDays = 20 } = {}) {
   const laps = db.listLaps().filter((l) => l.source === 'local');
   const valid = laps.filter((l) => l.valid);
@@ -646,11 +656,13 @@ export function dashboard({ now = Date.now(), recent = 5, trends = 3, trendDays 
   for (const l of laps) if (l.session_id != null) { if (!bySession.has(l.session_id)) bySession.set(l.session_id, []); bySession.get(l.session_id).push(l); }
   const reports = new Map(db.listReports().map((r) => [r.sessionId, r.data]));
 
+  const perDay = lapsPerDay(laps, now); // calendar days: "last 7 days" is the sum of the seven bars drawn beside it
   const totals = {
     laps: laps.length, validLaps: valid.length, sessions: bySession.size,
     combos: new Set(laps.map(comboKey)).size, days: new Set(laps.map((l) => dayKey(l.recorded_at))).size,
     drivingMs: laps.reduce((a, l) => a + (l.lap_time_ms || 0), 0),
-    last7: laps.filter((l) => now - l.recorded_at < 7 * DAY_MS).length, last30: laps.filter((l) => now - l.recorded_at < 30 * DAY_MS).length,
+    last7: perDay.reduce((n, d) => n + d.laps, 0), last30: laps.filter((l) => now - l.recorded_at < 30 * DAY_MS).length,
+    perDay,
     lastAt: laps.length ? Math.max(...laps.map((l) => l.recorded_at)) : null,
   };
 
@@ -727,13 +739,25 @@ export function dashboard({ now = Date.now(), recent = 5, trends = 3, trendDays 
   // Home hero: the last session's car and track, its record there and the shape of the track (from your best lap)
   const heroCombo = sessions[0] ? records.find((c) => c.key === comboKey(sessions[0])) ?? null : null;
   const hero = heroCombo ? { key: heroCombo.key, bestMs: heroCombo.bestMs, idealMs: heroCombo.idealMs, bestAt: heroCombo.bestAt,
-    laps: heroCombo.laps, outline: trackOutline(heroCombo.bestLapId) } : null;
+    laps: heroCombo.laps, outline: trackOutline(heroCombo.bestLapId), corners: cornerMarks(heroCombo) } : null;
 
   return { generatedAt: now, scoreFormula: SCORE_FORMULA, scoreLaps: SCORE_LAPS, totals, recentSessions: sessions, records, trends: trendList, targets, recentProgress, nextAction, hero };
 }
 
+// The corners of a car + track as shares of the lap (0..1): [{name, from, at (the apex), to}], for marking them on the
+// outline below. The same corners as every other page (comboInfo); none when the lap can't be read.
+function cornerMarks(combo) {
+  try {
+    const info = comboInfo(combo), n = info.best ? getResampled(info.best.id)?.R.n : 0;
+    const share = (i) => Math.round((i / (n - 1)) * 1e4) / 1e4;
+    return n > 1 ? info.corners.map((c) => ({ name: c.name, from: share(c.a), at: share(c.apexIdx), to: share(c.b) })) : [];
+  } catch { return []; }
+}
+
 // The track drawn from one lap's car positions (x/z), about 240 points in a 0..1000 box, north up as in the game's
-// map (z down the page). null when the lap has no positions (an imported lap without them) or can't be read.
+// map (z down the page), with the lap's speed (km/h) at each point. null when the lap has no positions (an imported
+// lap without them) or can't be read.
+const OUTLINE_MAX = 200;
 const outlineCache = new Map();
 export function trackOutline(lapId, n = 240) {
   if (lapId == null) return null;
@@ -744,18 +768,18 @@ export function trackOutline(lapId, n = 240) {
     const xs = R?.x, zs = R?.z;
     if (xs?.length > 10 && zs?.length === xs.length) {
       const step = Math.max(1, Math.floor(xs.length / n));
-      const pts = [];
-      for (let i = 0; i < xs.length; i += step) if (Number.isFinite(xs[i]) && Number.isFinite(zs[i])) pts.push([xs[i], zs[i]]);
+      const pts = [], speeds = [];
+      for (let i = 0; i < xs.length; i += step) if (Number.isFinite(xs[i]) && Number.isFinite(zs[i])) { pts.push([xs[i], zs[i]]); speeds.push(Math.round(R.spd?.[i]) || 0); }
       const minX = Math.min(...pts.map((p) => p[0])), maxX = Math.max(...pts.map((p) => p[0]));
       const minZ = Math.min(...pts.map((p) => p[1])), maxZ = Math.max(...pts.map((p) => p[1]));
       const span = Math.max(maxX - minX, maxZ - minZ);
       if (pts.length > 10 && span > 50) { // a lap that went nowhere (or a pit-lane stub) is not a track
         const k = 1000 / span, ox = (1000 - (maxX - minX) * k) / 2, oz = (1000 - (maxZ - minZ) * k) / 2;
-        out = { w: 1000, h: 1000, points: pts.map(([x, z]) => [Math.round(ox + (x - minX) * k), Math.round(oz + (maxZ - z) * k)]) };
+        out = { w: 1000, h: 1000, points: pts.map(([x, z]) => [Math.round(ox + (x - minX) * k), Math.round(oz + (maxZ - z) * k)]), speeds };
       }
     }
   } catch { out = null; }
-  if (outlineCache.size > 50) outlineCache.clear();
+  if (outlineCache.size > OUTLINE_MAX) outlineCache.clear();
   outlineCache.set(lapId, out);
   return out;
 }

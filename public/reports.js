@@ -1,6 +1,7 @@
 // Session page (Sessions → a session): telemetry of its laps (public/telemetry.js), its report and its laps. Reports are made automatically when a session ends (3+ laps, one valid), or on request for older sessions.
 // Best lap and average, change against earlier sessions, best / weakest corners, consistency, setups and
 // conditions, lap-time trend, theoretical best, track limits, next practice targets and the AI debrief.
+import { gaugeSvg } from './art.js';
 import { mountOneThing } from './simple.js';
 import { $, css, esc, api, post, fmt, fmtGap, prettyName, SESSION_TYPES, md, prov, aiConfidence, cName } from './util.js';
 import { mountTimeline } from './timeline.js';
@@ -113,7 +114,7 @@ export async function viewReport(view, params, cleanup) {
       <div class="card stat"><span class="k">Session average</span><span class="v">${fmt(r.average.cleanMs)}</span><span class="muted" style="font-size:12px">${r.laps.clean} clean laps · all valid ${fmt(r.average.validMs)}</span></div>
       <div class="card stat"><span class="k">Against last session</span><span class="v ${cls(imp.bestDeltaMs)}">${imp.prev ? fmtGap(imp.bestDeltaMs) : '–'}</span><span class="muted" style="font-size:12px">${imp.prev ? `average <span class="${cls(imp.avgDeltaMs)}">${fmtGap(imp.avgDeltaMs)}</span>` : 'no earlier session'}</span></div>
       <div class="card stat"><span class="k">Theoretical best</span><span class="v">${fmt(r.theoretical?.ms)}</span><span class="muted" style="font-size:12px" title="Your best pass of every corner in this session, put together">${r.theoretical ? `${s3(r.theoretical.gapMs)} left on the table` : ''}</span></div>
-      <div class="card stat"><span class="k">Consistency</span><span class="v">${cons.score ?? '–'}<small class="muted">${cons.score != null ? ' / 100' : ''}</small></span><span class="muted" style="font-size:12px">${cons.sdMs != null ? `spread ${pm(cons.sdMs)}` : 'needs 3 clean laps'}</span></div>
+      <div class="card stat has-art"><span class="k">Consistency</span><span class="v">${cons.score ?? '–'}<small class="muted">${cons.score != null ? ' / 100' : ''}</small></span><span class="muted" style="font-size:12px">${cons.sdMs != null ? `spread ${pm(cons.sdMs)}` : 'needs 3 clean laps'}</span>${cons.score != null ? gaugeSvg(cons.score) : ''}</div>
       <div class="card stat"><span class="k">Laps</span><span class="v">${r.laps.valid}<small class="muted"> valid / ${r.laps.total}</small></span></div>
     </div>
 

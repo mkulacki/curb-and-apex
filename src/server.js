@@ -1341,6 +1341,11 @@ async function route(req, res) {
     db.deleteLap(Number(mm[1])); svc.invalidate();
     return send(res, 200, { ok: true });
   }
+  // the shape of the track from one lap, for the small circuit drawings (public/art.js mountCircuits)
+  if ((mm = p.match(/^\/api\/laps\/(\d+)\/outline$/)) && m === 'GET') {
+    const o = svc.trackOutline(Number(mm[1]));
+    return o ? send(res, 200, o) : send(res, 404, { error: 'no positions in this lap' });
+  }
   if ((mm = p.match(/^\/api\/laps\/(\d+)\/export$/))) {
     const lap = db.getLap(Number(mm[1]));
     if (!lap) return send(res, 404, { error: 'not found' });
