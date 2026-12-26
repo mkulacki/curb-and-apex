@@ -1,4 +1,5 @@
 // Consistency view: lap-to-lap spread per corner for one track + car.
+import { gaugeSvg } from './art.js';
 import { $, css, esc, api, fmt, fmtGap, prettyName, SESSION_TYPES, stats, emptyHtml, prov, mixHtml, cName } from './util.js';
 
 const METRICS = [
@@ -175,11 +176,11 @@ const valTxt = (v, unit) => (v == null ? '–' : unit === 'ms' ? (v < 1000 ? `${
 function scoreCard(data) {
   const s = data.score;
   if (!s) return '';
-  const part = (k, v, tip) => `<div class="card stat" title="${esc(tip)}"><span class="k">${k}</span><span class="v">${v ?? '–'}</span></div>`;
+  const part = (k, v, tip, val = v) => `<div class="card stat has-art" title="${esc(tip)}"><span class="k">${k}</span><span class="v">${v ?? '–'}</span>${val == null ? '' : gaugeSvg(val)}</div>`;
   return `<div class="card"><div class="row"><h2 style="margin:0">Performance score ${prov('calculated', 'From your lap times and the ideal lap.')}</h2><span class="spacer"></span>
       <span class="muted" style="font-size:12px">${s.laps} lap${s.laps === 1 ? '' : 's'} in view${s.clean != null ? `, ${s.clean} clean` : ''}</span></div>
     ${s.score == null ? `<p class="muted" style="margin:8px 0 0">No score yet: ${esc(s.reason)}.</p>` : `<div class="tiles" style="margin:10px 0 0">
-      ${part('Score', `${s.score}<span class="muted" style="font-size:13px"> / 100</span>`, 'The weighted sum of the three parts.')}
+      ${part('Score', `${s.score}<span class="muted" style="font-size:13px"> / 100</span>`, 'The weighted sum of the three parts.', s.score)}
       ${part('Pace · 50 %', s.pace, `Median clean lap ${fmt(s.medianMs)} against the ideal lap ${fmt(s.idealMs)}.`)}
       ${part('Consistency · 30 %', s.consistency, `Spread of the clean laps: ±${(s.sdMs / 1000).toFixed(3)} s.`)}
       ${part('Validity · 20 %', s.validity, 'Share of valid laps.')}</div>`}

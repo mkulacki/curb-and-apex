@@ -11,10 +11,20 @@ All notable changes to Curb & Apex (AC EVO Paddock until 0.13). Newest first.
 - **Website: setups shared with a lap can be downloaded** from the board and the weekly challenge.
 - **Links to the website show their own picture** on Discord and elsewhere: track, car, lap time, driver and the shape of the track.
 - **Discord:** new first places and the weekly challenge can be posted to the project's server.
+- **The circuit on Home is drawn properly:** the road with kerbs at the corners, corner names, a start line, your line coloured by speed (dark is slow, light is fast) and a car lapping at your own pace. Point at the track to see the speed there.
+- **Small track drawings** in Sessions and in the lists on Home, so you recognise a track at a glance.
+- **Achievements are medals:** the ring fills as you get closer, and the metal goes up with each step.
+
+### Changed
+- **New graphics in the whole app:** kerb stripes on the page titles, gauges for the scores, bars for the laps of the last 7 days, a picture for each session type on Race, and a drawn car, track or road where a page has nothing to show yet. Cars the game has no picture of get a drawn one.
+- **Tracks:** when the game's files are not found, the page has a button to set the AC EVO folder.
 
 ### Fixed
 - **Weekly challenge: your best lap of the week counts, also when it is not your personal best.** Until now the app sent only personal bests, so a driver with an older, faster lap was missing from the week's board.
 - **Steam sign-in could end on "Page not found"** since the website went online (2026-12-22).
+- Home: a white dot stood beside the track until the lap animation began.
+- Light theme: ticked checkboxes and the chosen button of a switch were still green from the old look.
+- The pin in the sidebar's **Live** switches stood too high.
 
 ## 0.15.0-beta.1
 

@@ -44,6 +44,7 @@
   /* third-party content: its own colour, so it never reads as a timing colour */
   --mod: #f07ab5; --on-mod: #2a0616;
   --logo-ink: #ffffff; --logo-stripe: #ffffff;
+  --kerb-r: #ff1e38; --kerb-w: #f1f4f6; /* the kerb of the logo: page titles, the Home hero (decoration, never a state) */
   --tile: #131518; /* behind the game's white map drawings and the car renders */
   --tile-glow: #20242a;
   --radius: 14px; --radius-ctl: 8px; --radius-sm: 6px; --cut: 10px;
@@ -86,6 +87,7 @@
   --focus: #00758a;
   --mod: #a8326f; --on-mod: #ffffff;
   --logo-ink: #0c0f14; --logo-stripe: #d3d9df;
+  --kerb-w: #c3cbd3;
   --shadow-float: 0 24px 50px -16px rgba(12, 16, 20, 0.28), 0 0 0 1px rgba(12, 16, 20, 0.06);
   --card-bg: linear-gradient(180deg, #ffffff, #fbfcfd);
   --card-border: rgba(12, 16, 20, 0.08);
@@ -925,14 +927,10 @@ table.plan-table td.c span { font-weight: 700; }
 .ach-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 20px; }
 .ach-groups h3 { margin: 6px 0 4px; font-size: var(--fs-sm); color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
 .ach-list { list-style: none; margin: 0 0 8px; padding: 0; }
-.ach { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 8px; padding: 6px 0; }
-.ach-ic { font-size: 18px; line-height: 1.1; color: var(--text-muted); }
-.ach.got .ach-ic { color: var(--accent); }
+.ach { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 2px 14px; align-items: center; padding: 8px 0; }
 .ach.locked .ach-t b { color: var(--text-secondary); }
 .ach.new .ach-t b { color: var(--accent-text); }
 .ach-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.ach-bar { grid-column: 2; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
-.ach-bar i { display: block; height: 100%; background: var(--accent); opacity: .7; }
 .wk-list { list-style: none; margin: 0; padding: 0; }
 .wk-list > li { padding: 10px 0; border-top: 1px solid var(--border); }
 .wk-list > li:first-child { border-top: 0; padding-top: 0; }
@@ -1211,14 +1209,14 @@ main.enter > *:nth-child(4) { animation-delay: .12s; } main.enter > *:nth-child(
 /* Home hero: the last session in livery lettering, the track drawn from your best lap */
 .hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); padding: 0; overflow: hidden; min-height: 320px;
   background: linear-gradient(105deg, var(--surface-1) 45%, var(--surface-2)); }
-.hero::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent); }
+.hero::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: repeating-linear-gradient(172deg, var(--kerb-r) 0 20px, var(--kerb-w) 20px 40px); }
 .hero-txt { padding: 26px 30px 22px 32px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .hero .eyebrow { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); letter-spacing: .06em; text-transform: uppercase; }
 .hero-title { font: italic 800 clamp(36px, 4.4vw, 60px)/.92 var(--font-display); text-transform: uppercase; text-decoration: none; margin-top: 6px; overflow-wrap: anywhere; }
 .hero-title span { color: var(--text-muted); }
 .hero-title:hover { color: var(--accent-text); }
 .hero-car { color: var(--text-secondary); font-weight: 600; font-size: var(--fs-lg); }
-.hero-nums { display: flex; gap: 14px 40px; flex-wrap: wrap; margin: 18px 0 8px; }
+.hero-nums { display: flex; gap: 14px 30px; flex-wrap: wrap; margin: 18px 0 8px; }
 .hero-num { display: flex; flex-direction: column; min-width: 0; }
 .hero-num .k { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
 .hero-num .v { font: italic 800 42px/1.05 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
@@ -1232,16 +1230,8 @@ main.enter > *:nth-child(4) { animation-delay: .12s; } main.enter > *:nth-child(
   background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 28px), repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 28px); }
 .hero-car-img { position: absolute; right: -4%; bottom: -6%; width: 62%; opacity: .5; z-index: 0; pointer-events: none;
   -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 95%); mask-image: linear-gradient(to left, #000 35%, transparent 95%); }
-.hero-map { position: absolute; inset: 16px; width: calc(100% - 32px); height: calc(100% - 32px); z-index: 1; overflow: visible; }
-.hero-map.mirror { transform: scaleX(-1); }
-.hm-road { fill: none; stroke: rgba(255, 255, 255, .07); stroke-width: 46; stroke-linejoin: round; }
-.hm-line { fill: none; stroke: #00e5ff; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 9px rgba(0, 229, 255, .6));
-  stroke-dasharray: 1; stroke-dashoffset: 1; animation: hm-draw 1.5s cubic-bezier(.65, 0, .25, 1) .15s forwards; }
-@keyframes hm-draw { to { stroke-dashoffset: 0; } }
-.hm-start { fill: #fff; stroke: #111316; stroke-width: 6; }
-.hm-car { fill: #fff; filter: drop-shadow(0 0 7px rgba(255, 255, 255, .9)); }
-@media (prefers-reduced-motion: reduce) { .hm-line { animation: none; stroke-dashoffset: 0; } main.enter > * { animation: none; } }
-@media (max-width: 1100px) { .hero { grid-template-columns: 1fr; } .hero-art { min-height: 220px; border-left: 0; border-top: 1px solid var(--border); } }
+@media (prefers-reduced-motion: reduce) { main.enter > * { animation: none; } }
+@media (max-width: 1100px) { .hero { grid-template-columns: 1fr; } .hero-art { min-height: 320px; border-left: 0; border-top: 1px solid var(--border); } }
 
 /* Your next session: the one card that says what to do */
 .home-next-row { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -1268,9 +1258,6 @@ main.enter > *:nth-child(4) { animation-delay: .12s; } main.enter > *:nth-child(
 a.card.stat:hover { transform: translateY(-1px); }
 .home-tiles .stat .v { font-size: 30px; }
 
-/* Race: drawn placeholders instead of emoji */
-.pick-ic { width: 72px; height: auto; display: block; margin: 0 auto 10px; fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: .8; }
-.pick-media:hover .pick-ic { stroke: var(--accent-text); opacity: 1; }
 
 /* the demo bar floats at the bottom: leave room for it, and lift the Race start bar above it */
 body:has(#demoBar) main { padding-bottom: 104px; }
@@ -1343,7 +1330,7 @@ select[multiple], select[size] { background-image: none; padding-right: 12px; }
 select option { background: var(--surface-2); color: var(--text-primary); }
 input[type=checkbox], input[type=radio] { accent-color: var(--accent); cursor: pointer; }
 input[type=range] { accent-color: var(--accent); cursor: pointer; }
-:root[data-theme="light"] input[type=checkbox], :root[data-theme="light"] input[type=radio], :root[data-theme="light"] input[type=range] { accent-color: #5f9800; }
+:root[data-theme="light"] input[type=checkbox], :root[data-theme="light"] input[type=radio], :root[data-theme="light"] input[type=range] { accent-color: var(--focus); }
 input[type=checkbox], input[type=radio], input[type=range] { box-shadow: none; }
 
 /* primary: the start-light button, now lit, with a sweep of light across it on hover */
@@ -1399,14 +1386,14 @@ nav a .nav-dot { box-shadow: 0 0 0 3px rgba(255, 82, 87, .18), 0 0 10px rgba(255
 .assist-btn { border-radius: 10px; }
 .status.live .dot { box-shadow: 0 0 0 3px rgba(43, 210, 122, .2), 0 0 10px rgba(43, 210, 122, .8); }
 
-/* ---- page headers: every tab opens the same way: livery title under a lit cyan slash, a line under it, actions on the right */
+/* ---- page headers: every tab opens the same way: livery title under a strip of kerb, a line under it, actions on the right */
 main { padding-top: 34px; }
 .race-head { position: relative; align-items: flex-end; margin-bottom: 26px; }
 .race-head h1 {
   font-size: clamp(34px, 3.1vw, 48px); line-height: .95; letter-spacing: .015em; margin: 0 0 6px; padding-top: 16px; position: relative;
   background: var(--title-grad); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.race-head h1::before { content: ''; position: absolute; left: 3px; top: 0; width: 38px; height: 5px; background: var(--accent); transform: skewX(-24deg); box-shadow: var(--glow-accent); }
+.race-head h1::before { content: ''; position: absolute; left: 3px; top: 0; width: 70px; height: 6px; background: repeating-linear-gradient(90deg, var(--kerb-r) 0 14px, var(--kerb-w) 14px 28px); transform: skewX(-24deg); }
 .race-head h1 .muted { -webkit-text-fill-color: var(--text-muted); }
 .race-head .sub { color: var(--text-secondary); font-size: var(--fs-sm); max-width: 760px; }
 .race-head .head-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -1444,7 +1431,7 @@ table.kv tr:hover td, table.kv tr:hover td:first-child, .palette.shortcuts tr:ho
 .seg button:hover:not(:disabled) { background: var(--hover); }
 .seg button.on, .seg button.on:hover:not(:disabled) { background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .04)), var(--surface-3); color: var(--text-primary); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 6px rgba(0, 0, 0, .3), inset 0 -2px 0 var(--accent); }
 :root[data-theme="light"] .seg { background: var(--surface-2); box-shadow: inset 0 1px 2px rgba(12, 16, 20, .06); }
-:root[data-theme="light"] .seg button.on, :root[data-theme="light"] .seg button.on:hover:not(:disabled) { background: #fff; box-shadow: 0 1px 3px rgba(12, 16, 20, .15), inset 0 -2px 0 #6aa800; }
+:root[data-theme="light"] .seg button.on, :root[data-theme="light"] .seg button.on:hover:not(:disabled) { background: #fff; box-shadow: 0 1px 3px rgba(12, 16, 20, .15), inset 0 -2px 0 var(--accent); }
 .pill { border-radius: 999px; background: var(--ctl-bg); border-color: var(--ctl-border); padding: 5px 14px; box-shadow: none; }
 .pill.on, .pill.on:hover:not(:disabled) { background: var(--sel-soft); border-color: var(--sel-line); color: var(--accent-text); box-shadow: 0 0 14px -4px rgba(0, 229, 255, .35); }
 
@@ -1467,11 +1454,12 @@ kbd { border-radius: 5px; background: var(--ctl-bg); }
 
 /* ---- Home */
 .hero { border-radius: 18px; min-height: 340px; background: radial-gradient(800px 400px at 0% 0%, rgba(0, 229, 255, .07), transparent 60%), var(--card-bg); }
-.hero::before { box-shadow: var(--glow-accent); z-index: 1; }
+.hero::before { z-index: 1; }
 .hero-title { background: var(--title-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero-title span { -webkit-text-fill-color: var(--text-muted); }
 .hero-title:hover, .hero-title:hover span { -webkit-text-fill-color: var(--accent-text); }
 .hero-num .v { font-size: 46px; }
+@media (min-width: 1101px) and (max-width: 1400px) { .hero-nums { column-gap: 20px; } .hero-num .v { font-size: 40px; } } /* the three times stay on one row beside the circuit */
 .hero-num .v.best { text-shadow: 0 0 24px rgba(176, 114, 255, .45); }
 .hero-art { border-left: 0; }
 .hero-art::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(circle at 30% 50%, rgba(0, 229, 255, .08), transparent 55%); }
@@ -1638,9 +1626,8 @@ table.setups tbody tr.on td:first-child { box-shadow: inset 3px 0 0 var(--accent
 .chan { border-top-color: var(--row-line); }
 
 /* ---- Development and the rest */
-.ach.got .ach-ic { text-shadow: 0 0 12px rgba(0, 229, 255, .6); }
-.ach-bar, .drill-bar, .balbar, .style-bar, .car-card .bar { border-radius: 999px; }
-.ach-bar i, .style-bar i, .drill-bar > span { background: linear-gradient(90deg, #009fc4, var(--accent)); opacity: 1; box-shadow: 0 0 10px rgba(0, 229, 255, .4); }
+.drill-bar, .balbar, .style-bar, .car-card .bar { border-radius: 999px; }
+.style-bar i, .drill-bar > span { background: linear-gradient(90deg, #009fc4, var(--accent)); opacity: 1; box-shadow: 0 0 10px rgba(0, 229, 255, .4); }
 .goal { border-top-color: var(--row-line); }
 .chat-msg { border-radius: 14px; }
 .chat-msg.me { background: var(--sel-soft); color: var(--text-primary); box-shadow: inset 0 0 0 1px rgba(0, 229, 255, .2); border-bottom-right-radius: 4px; }
@@ -1682,7 +1669,6 @@ main.enter :is(.track-grid, .cars-grid) > :nth-child(n+6) { animation-delay: .2s
 /* ---- overhaul fixes: a long checkbox label stays beside its box; the Setups empty state */
 .form label.row { flex-wrap: nowrap; align-items: flex-start; gap: 10px; }
 .form label.row > input[type=checkbox] { flex: none; margin-top: 3px; }
-.setups-empty .pick-ic { width: 96px; }
 .setups-empty p { margin: 6px 0 16px; }
 .setups-cars { margin-top: 26px; text-align: left; }
 button.mini { padding: 0; text-align: left; font-weight: 500; }
@@ -1864,6 +1850,7 @@ button.lsw-ico:hover:not(:disabled) { color: var(--text-primary); background: va
 button.lsw-ico.on { color: var(--accent-text); background: var(--accent-soft); border-color: transparent; }
 .side .lsw-ico.on svg { opacity: 1; }
 button.lsw-ico.warn { color: var(--warning); border-color: var(--warning); }
+button.lsw-ico.hint { margin: 0; } /* .hint is also the small print under a field, which sits higher */
 button.lsw-ico.hint:not(.on) { border-style: dashed; }
 button.lsw-ico.held { opacity: .45; }
 html.side-collapsed .live-sw .lsw-list { display: none; }
@@ -1919,3 +1906,95 @@ html.side-collapsed button.lsw-ico { flex: none; width: 36px; height: 30px; }
 .err-row i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--slower); }
 .g-steps { margin: 0 0 12px; padding-left: 20px; }
 .g-steps li { margin: 6px 0; }
+
+/* ======================================================================== drawn graphics (2026-12-26, public/art.js)
+   The circuit, the car, the medals and gauges. The circuits always sit on the dark tile, in both themes, like the
+   game's own maps: their colours are fixed. Kerb red and white are decoration: a state is never shown with them. */
+
+/* ---- the circuit */
+.circuit { display: block; overflow: visible; }
+.circuit path { fill: none; }
+.cc-shade { stroke: #000; stroke-opacity: .28; stroke-linejoin: round; stroke-linecap: round; }
+.cc-edge { stroke: #7d8893; stroke-linejoin: round; stroke-linecap: round; }
+.cc-road { stroke: #1c2128; stroke-linejoin: round; stroke-linecap: round; }
+.cc-kerbs path { stroke-width: 13; }
+.cc-kerb-w { stroke: #f1f4f6; } .cc-kerb-r { stroke: #ff1e38; stroke-dasharray: 13 13; }
+.cc-names text { font: italic 800 30px var(--font-display); fill: #c3cad0; text-anchor: middle; }
+.cc-line { filter: drop-shadow(0 0 10px rgba(0, 202, 240, .45)); }
+.circuit .cc-reveal { stroke: #fff; stroke-width: 60; stroke-dasharray: 1; stroke-dashoffset: 1; animation: cc-draw 1.5s cubic-bezier(.65, 0, .25, 1) .15s forwards; }
+@keyframes cc-draw { to { stroke-dashoffset: 0; } }
+.circuit .cc-tail { stroke: #fff; stroke-width: 9; stroke-opacity: .55; }
+.circuit .cc-car { fill: #fff; stroke: #0c0e11; stroke-width: 2; }
+.cc-pin { fill: #fff; stroke: #0c0e11; stroke-width: 5; }
+.cc-pin[hidden] { display: none; }
+.hero-art .circuit { position: absolute; inset: 16px 16px 36px; width: calc(100% - 32px); height: calc(100% - 52px); z-index: 3; } /* the speed scale stands below it */
+.cc-tip { position: absolute; z-index: 4; transform: translate(-50%, -100%); padding: 3px 9px; border-radius: 6px; background: rgba(12, 14, 17, .92); border: 1px solid rgba(255, 255, 255, .16);
+  color: #eceeea; font-size: var(--fs-xs); white-space: nowrap; pointer-events: none; }
+.cc-tip[hidden] { display: none; }
+.cc-tip span { color: #a7aeab; }
+.speed-key { position: absolute; right: 16px; bottom: 12px; z-index: 3; display: flex; align-items: center; gap: 7px; color: #a7aeab; font-size: 11px; font-weight: 600; }
+.speed-key i { width: 74px; height: 5px; border-radius: 3px; }
+@media (prefers-reduced-motion: reduce) { .circuit .cc-reveal { animation: none; stroke-dashoffset: 0; } }
+
+/* small circuits in lists and cards: a dark tile each */
+.c-slot { flex: none; display: block; border-radius: 10px; background: radial-gradient(circle at 50% 42%, #22272e, #0f1114 78%); }
+.c-slot .circuit { width: 100%; height: 100%; opacity: 0; transition: opacity .35s; }
+.c-slot.in .circuit { opacity: 1; }
+.c-slot.none { visibility: hidden; }
+.home-list a:has(> .c-slot) { align-items: center; }
+.home-list .c-slot { width: 52px; height: 46px; padding: 3px; }
+.home-trends .c-slot { width: 40px; height: 36px; padding: 2px; }
+/* Sessions: the circuit fills the tile; with a car render it moves to the corner in front of the car */
+.combo-img .c-slot { position: absolute; inset: 8px; background: none; z-index: 1; }
+.combo-img.has-car .c-slot { inset: auto 6px 6px auto; width: 66px; height: 58px; padding: 4px; background: rgba(12, 14, 17, .72); }
+
+/* ---- the car */
+.car-art { display: block; width: min(300px, 78%); height: auto; margin: 0 auto 12px; transition: transform .5s var(--ease-out); }
+.pick-media:hover .car-art { transform: translateX(6px); }
+.setups-empty .car-art { width: 300px; }
+.track-art { width: min(190px, 60%); height: auto; margin: 0 auto 12px; }
+.ta-line { stroke: #00caf0; stroke-width: 7; stroke-dasharray: 26 20; stroke-opacity: .85; }
+.car-art.stand-in { position: absolute; left: 50%; top: 50%; width: 74%; margin: 0; transform: translate(-50%, -50%); opacity: .8; }
+.pick-media:hover .car-art.stand-in { transform: translate(-50%, -50%); }
+.empty-pick { font: italic 800 22px/1.2 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+
+/* ---- achievements: wheel medals */
+.medal { width: 58px; height: 58px; display: block; }
+.md-tyre { fill: none; stroke: var(--surface-3); stroke-width: 5; }
+.md-on { fill: none; stroke: var(--racing-line); stroke-width: 5; }
+.md-face { fill: var(--surface-2); stroke: var(--border-strong); }
+.md-icon { fill: none; stroke: var(--text-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.medal.got { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+.home-ach .medal { display: inline-block; width: 26px; height: 26px; margin-right: 7px; vertical-align: -8px; }
+
+/* ---- stat tiles with a gauge or bars: the graphic on the right, the number stays the tile's own text */
+.stat.has-art { position: relative; }
+.stat.has-art > svg { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+.gauge { width: 64px; height: 54px; }
+.gauge path { fill: none; stroke-linecap: round; }
+.ga-bg { stroke: var(--surface-3); stroke-width: 5; } .ga-on { stroke: var(--racing-line); stroke-width: 5; }
+.ga-tick { stroke: var(--text-muted); stroke-width: 1; opacity: .7; } .ga-needle { stroke: var(--text-primary); stroke-width: 2; }
+.ga-hub { fill: var(--text-primary); }
+.day-bars { width: 74px; height: 42px; }
+.day-bars .on { fill: var(--racing-line); } .day-bars .none { fill: var(--surface-3); }
+.day-bars g:hover path { fill: var(--text-primary); }
+
+/* ---- Race: the session types */
+.mode-card { position: relative; container-type: inline-size; }
+.mode-art { position: absolute; right: 16px; top: 50%; width: 112px; height: 45px; transform: translateY(-50%); fill: none; opacity: .75; transition: opacity .2s; }
+.mode-card:hover .mode-art, .mode-card.on .mode-art { opacity: 1; }
+@container (min-width: 300px) { .mode-card .d { padding-right: 112px; } }
+@container (max-width: 299.9px) { .mode-art { display: none; } } /* no room beside the text */
+.mt-car { fill: var(--text-muted); } .mt-glass { fill: var(--surface-1); } .mt-tyre { fill: var(--axis); }
+.mt-slot { stroke: var(--border-strong); stroke-width: 1.5; }
+.mt-line { stroke: var(--text-muted); stroke-width: 2; stroke-dasharray: 5 5; }
+.mt-step { stroke: var(--text-muted); stroke-width: 2; fill: var(--surface-3); }
+.mt-num text { font: italic 800 14px var(--font-display); fill: var(--text-muted); text-anchor: middle; }
+.mode-card.on .mt-car.on { fill: var(--racing-line); } .mode-card.on .mt-step.on { stroke: var(--racing-line); } .mode-card.on .mt-num .on { fill: var(--accent-text); }
+.btn-ic { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+/* ---- empty pages: the road into a corner */
+.road-art { display: block; width: min(600px, 100%); height: auto; margin: -24px auto 18px;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent 98%); mask-image: linear-gradient(#000 55%, transparent 98%); }
+.ra-line { fill: none; stroke: #00caf0; stroke-width: 3; stroke-linecap: round; }
+.empty > .row { justify-content: center; }

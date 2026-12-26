@@ -1,6 +1,6 @@
 // Tracks tab: every track and layout in AC EVO (from the game's own track data), with the game's map,
 // and a detail page with the real edges, ideal line, pit lane, start/finish, sectors and corners.
-import { $, css, esc, api, post, fmt, prettyName, getMirror, fitProjection, drawKerbs } from './util.js';
+import { $, css, esc, api, post, fmt, prettyName, getMirror, fitProjection, drawKerbs, emptyHtml } from './util.js';
 
 const km = (m) => (m ? `${(m / 1000).toFixed(3)} km` : '—');
 const mapUrl = (id, key) => `/api/tracks/map?track=${encodeURIComponent(id)}&layout=${encodeURIComponent(key)}`;
@@ -11,8 +11,8 @@ export async function viewTracks(view) {
   view.innerHTML = '<div class="card muted">Reading AC EVO track data…</div>';
   const { status, tracks } = await api('/api/tracks');
   if (!status.ok) {
-    view.innerHTML = `<div class="card error">${esc(status.error || 'AC EVO track data not available')}<br>
-      <span class="muted">Set the AC EVO folder in <a href="#/settings">Settings</a>.</span></div>`;
+    view.innerHTML = `<div class="race-head"><div><h1>Tracks</h1></div></div>${emptyHtml('No track data yet',
+      `Curb & Apex reads the tracks from AC EVO's own files: ${esc(status.error || 'they are not available')}.`, '<a href="#/settings"><button>Set the AC EVO folder</button></a>')}`;
     return;
   }
   const layouts = tracks.flatMap((t) => t.layouts.map((l) => ({ t, l })));
