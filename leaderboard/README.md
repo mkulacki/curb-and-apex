@@ -16,6 +16,9 @@ All commands run from the repo root. Wrangler is pinned in `package.json`; the f
 
 ## Website (curbandapex.com)
 
+`site/tracks/` holds the roads and kerbs the race page draws, made from the installed game with `npm run site:tracks`: run it again
+after a game update that adds or changes a track.
+
 `site/` is the public website: plain HTML, one CSS file and `site.js`, no build step. `site/shared/` holds copies of `public/boardparts.js`
 and `src/telcodec.js`: after changing those run `npm run site:shared` (a test checks it). The same Worker serves it: files first, then
 `/v1/...`. `npm run board` shows it locally. Live since 2026-12-22 on https://curbandapex.com

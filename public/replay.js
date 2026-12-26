@@ -35,7 +35,7 @@ export function mountReplay(root, data, cleanup, opts = {}) {
       <div class="row rp-toolbar">
         <div class="seg" id="rpMode"><button data-v="pos" title="Both cars at the same track position - compare inputs">Same position</button><button data-v="time" title="Both cars at the same lap time - ghost race">Same time (ghost)</button></div>
         <label class="row"><input type="checkbox" id="rpInputs"> Line colour by inputs</label>
-        <label class="row"><input type="checkbox" id="rpHead"> Heading up</label>
+        <label class="row"><input type="checkbox" id="rpHead"> Turn with the car</label>
         <label class="row" title="Use only if the track looks mirrored"><input type="checkbox" id="rpMirror"> Flip map</label>
         ${cars.length > 2 ? `<label class="row">Focus <select id="rpFocus">${cars.slice(1).map((c, i) => `<option value="${i + 1}">${c.name}</option>`).join('')}</select></label>` : ''}
         <span class="spacer"></span>
@@ -107,15 +107,15 @@ export function mountReplay(root, data, cleanup, opts = {}) {
     const p1 = [smp(fc.trace.x, fis[st.focus]), smp(fc.trace.z, fis[st.focus])];
     const cx = (p0[0] + p1[0]) / 2, cz = (p0[1] + p1[1]) / 2;
     const s = W / st.zoom;
-    const m = st.mirror ? -1 : 1;
+    const m = st.mirror ? 1 : -1; // north up, as on every map (getMirror in util.js)
     // camera rotation (heading up), smoothed
     let target = 0;
-    if (st.headingUp) { const [hx, hz] = headingAt(ref, fis[0]); target = Math.PI / 2 - Math.atan2(hz, hx * m); }
+    if (st.headingUp) { const [hx, hz] = headingAt(ref, fis[0]); target = -Math.PI / 2 - Math.atan2(hz, hx * m); }
     let diff = target - st.rot; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     st.rot += st.playing ? diff * 0.15 : diff;
     if (Math.abs(diff) > 1e-3 && st.playing) st.dirty = true;
     const cs = Math.cos(st.rot), sn = Math.sin(st.rot);
-    const P = (x, z) => { const u = (x - cx) * m, v = z - cz; return [W / 2 + (u * cs - v * sn) * s, H / 2 - (u * sn + v * cs) * s]; };
+    const P = (x, z) => { const u = (x - cx) * m, v = z - cz; return [W / 2 + (u * cs - v * sn) * s, H / 2 + (u * sn + v * cs) * s]; };
     const R2 = (st.zoom * 1.2) ** 2;
     const near = (x, z) => (x - cx) ** 2 + (z - cz) ** 2 < R2;
 

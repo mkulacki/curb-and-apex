@@ -146,6 +146,19 @@ test('the Worker, not the 404 page, answers sign-in and the pages it changes whe
 });
 
 // ---------------------------------------------------------------- race
+test('race: the road is the game\'s own when there is a file, else the lap\'s line without a step at the finish', () => {
+  const dir = new URL('../leaderboard/site/tracks/', import.meta.url), files = fs.readdirSync(dir);
+  assert.equal(race.roadUrl('Monza', 'GP'), '/tracks/monza-gp.json'); assert.ok(files.includes('monza-gp.json') && files.length >= 38);
+  for (const f of files) {
+    const r = race.readRoad(JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8'))), last = r.x.length - 1;
+    assert.ok(last > 200 && r.left.x.length === r.right.x.length, f);
+    assert.ok(Math.hypot(r.x[0] - r.x[last], r.z[0] - r.z[last]) < 12, `${f}: closed`);
+  }
+  const n = 1000, at = (i) => (i / n) * 2 * Math.PI, off = (i) => 300 + (i / n) * 6; // ends 6 m to the side of its start
+  const r = race.roadFromLap({ x: Array.from({ length: n }, (_, i) => off(i) * Math.cos(at(i))), z: Array.from({ length: n }, (_, i) => off(i) * Math.sin(at(i))) });
+  assert.ok(Math.hypot(r.x[0] - r.x[n - 1], r.z[0] - r.z[n - 1]) < 0.01);
+});
+
 test('race: where a lap is at a time, and the gap where the one behind is', () => {
   const a = race.playable(decodeTel(telOf(60000))), b = race.playable(decodeTel(telOf(61000, true)));
   assert.equal(race.sampleAt(a, -5), 0); assert.equal(race.sampleAt(a, 1e9), 500);

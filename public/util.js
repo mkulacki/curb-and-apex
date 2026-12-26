@@ -59,8 +59,8 @@ export const idxAt = (d, dist) => { let lo = 0, hi = d.length - 1; while (lo < h
 export const cName = (c) => (c?.label ? `${esc(c.label)} <span class="cn-t">${esc(c.name)}</span>` : esc(c?.name ?? ''));
 export const gearTxt = (g) => (g < 0 ? 'R' : g === 0 ? 'N' : String(Math.round(g)));
 
-// AC uses a left-handed world, so drawing x→right / z→up gives a mirror image: mirroring is the default.
-// "Flip map" (per-viewer preference) undoes it in case a track ever looks wrong.
+// Every track map is drawn north up, in the app and on the website: in the game's world x points east and z south, so
+// x→right / z→down. "Flip map" (per-viewer preference) swaps left and right in case a track ever looks wrong; true = not flipped.
 export function getMirror() { try { return localStorage.getItem('mapFlip') !== '1'; } catch { return true; } }
 export function setMirror(v) { try { localStorage.setItem('mapFlip', v ? '0' : '1'); } catch { /* ignore */ } }
 // lateral offset (+ = left in game x/z) -> text as seen on the (possibly mirrored) map
@@ -142,7 +142,7 @@ export function fitProjection(xs, zs, W, H, pad, mirror) {
   for (let i = 0; i < xs.length; i++) { minX = Math.min(minX, xs[i]); maxX = Math.max(maxX, xs[i]); minZ = Math.min(minZ, zs[i]); maxZ = Math.max(maxZ, zs[i]); }
   const s = Math.min((W - 2 * pad) / (maxX - minX || 1), (H - 2 * pad) / (maxZ - minZ || 1));
   const ox = (W - (maxX - minX) * s) / 2, oy = (H - (maxZ - minZ) * s) / 2;
-  return (x, z) => [mirror ? W - (ox + (x - minX) * s) : ox + (x - minX) * s, H - (oy + (z - minZ) * s)];
+  return (x, z) => [mirror ? ox + (x - minX) * s : W - (ox + (x - minX) * s), oy + (z - minZ) * s]; // north up (getMirror)
 }
 
 /**

@@ -732,8 +732,8 @@ export function dashboard({ now = Date.now(), recent = 5, trends = 3, trendDays 
   return { generatedAt: now, scoreFormula: SCORE_FORMULA, scoreLaps: SCORE_LAPS, totals, recentSessions: sessions, records, trends: trendList, targets, recentProgress, nextAction, hero };
 }
 
-// The track drawn from one lap's car positions (x/z), about 240 points in a 0..1000 box, north up as in the game's
-// map (z down the page). null when the lap has no positions (an imported lap without them) or can't be read.
+// The track drawn from one lap's car positions (x/z), about 240 points in a 0..1000 box, north up like every
+// track map (z down the page). null when the lap has no positions (an imported lap without them) or can't be read.
 const outlineCache = new Map();
 export function trackOutline(lapId, n = 240) {
   if (lapId == null) return null;
@@ -751,7 +751,7 @@ export function trackOutline(lapId, n = 240) {
       const span = Math.max(maxX - minX, maxZ - minZ);
       if (pts.length > 10 && span > 50) { // a lap that went nowhere (or a pit-lane stub) is not a track
         const k = 1000 / span, ox = (1000 - (maxX - minX) * k) / 2, oz = (1000 - (maxZ - minZ) * k) / 2;
-        out = { w: 1000, h: 1000, points: pts.map(([x, z]) => [Math.round(ox + (x - minX) * k), Math.round(oz + (maxZ - z) * k)]) };
+        out = { w: 1000, h: 1000, points: pts.map(([x, z]) => [Math.round(ox + (x - minX) * k), Math.round(oz + (z - minZ) * k)]) };
       }
     }
   } catch { out = null; }

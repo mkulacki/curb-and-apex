@@ -3,7 +3,7 @@
 import { $, css, esc, api, post, fmt, prettyName, getMirror, fitProjection, drawKerbs } from './util.js';
 
 const km = (m) => (m ? `${(m / 1000).toFixed(3)} km` : '—');
-const mapUrl = (id, key) => `/api/tracks/map?track=${encodeURIComponent(id)}&layout=${encodeURIComponent(key)}`;
+const mapUrl = (id, key) => `/api/tracks/map?v=2&track=${encodeURIComponent(id)}&layout=${encodeURIComponent(key)}`;
 const trackUrl = (id, key) => `#/track?id=${encodeURIComponent(id)}&layout=${encodeURIComponent(key)}`;
 
 // ------------------------------------------------------------------ list

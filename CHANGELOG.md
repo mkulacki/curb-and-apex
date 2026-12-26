@@ -12,6 +12,12 @@ All notable changes to Curb & Apex (AC EVO Paddock until 0.13). Newest first.
 - **Links to the website show their own picture** on Discord and elsewhere: track, car, lap time, driver and the shape of the track.
 - **Discord:** new first places and the weekly challenge can be posted to the project's server.
 
+- **Website, race page: turn with the car,** as on a GPS, or keep north up.
+
+### Changed
+- **Every track map now has north up,** as on a GPS or Google Maps, in the app and on the website. Until now the app drew them with south up, and the small track pictures were each turned their own way. In the replay, **Heading up** is now called **Turn with the car**.
+- **Website: the race page draws the game's own road and kerbs.** Until now the road was the average of the two laps, which left a break at the finish line when a driver crossed it on another side than where the lap began (seen at Monza).
+
 ### Fixed
 - **Weekly challenge: your best lap of the week counts, also when it is not your personal best.** Until now the app sent only personal bests, so a driver with an older, faster lap was missing from the week's board.
 - **Steam sign-in could end on "Page not found"** since the website went online (2026-12-22).
