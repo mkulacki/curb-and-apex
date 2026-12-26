@@ -1279,6 +1279,25 @@ test('UI cleanup: folded Live switches, the combo bar across a track + car, the 
     assert.equal(await js("document.querySelector('.combo-bar a.on').getAttribute('href').split('?')[0]"), `#/${r}`, r);
     assert.equal(await js("document.querySelectorAll('.combo-bar').length"), 1, `${r}: one bar`);
   }
+  // the same menu is on the session page from the start, and leads to a page and back to that session
+  const sid = await js("fetch('/api/overview').then((r) => r.json()).then((o) => o.sessions[0].id)");
+  const tabs = () => js("[...document.querySelectorAll('.combo-bar .tabs a')].map((a) => a.textContent).join()");
+  const active = (r) => `document.querySelector('.combo-bar a.on')?.getAttribute('href').startsWith('#/${r}?')`;
+  await go(`#/report?session=${sid}`, active('report'));
+  const menu = await tabs();
+  assert.equal(menu, 'This session,Analysis,Consistency,Error map,Progress,Setup history,Coach');
+  await js("[...document.querySelectorAll('.combo-bar .tabs a')].find((a) => a.textContent === 'Consistency').click(); 1");
+  await waitFor(active('consistency'), 'Consistency from the session');
+  assert.equal(await tabs(), menu, 'the menu does not change');
+  assert.equal(await js("document.querySelector('#sess').value"), String(sid), 'on that session');
+  await js("document.querySelector('#sess').value = 'all'; document.querySelector('#sess').onchange({ target: document.querySelector('#sess') }); 1");
+  await waitFor(`location.hash.includes('session=all') && document.querySelector('#sess')?.value === 'all' && ${active('consistency')}`, 'all sessions');
+  assert.equal(await tabs(), menu, 'and still leads back to the session');
+  const lap = await js("fetch('/api/overview').then((r) => r.json()).then((o) => o.laps.find((l) => l.session_id === " + sid + ").id)");
+  for (const r of ['compare', 'workbench']) {
+    await go(`#/${r}?laps=${lap}`, "document.querySelector('.combo-bar')");
+    assert.equal(await tabs(), menu, r);
+  }
   await go('#/analysis', "document.querySelector('.combo-bar a.on')"); // no combo= given: the page's own pick
   await js("document.querySelector('.combo-bar .cb-back').click(); 1");
   await waitFor("location.hash.startsWith('#/?') && document.querySelector('#f-track')", 'back to Sessions');

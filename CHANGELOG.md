@@ -2,6 +2,11 @@
 
 All notable changes to Curb & Apex (AC EVO Paddock until 0.13). Newest first.
 
+## Unreleased
+
+### Changed
+- **The track + car menu** (Analysis, Consistency, Error map, Progress, Setup history, Coach) is now on the session page from the start, and on Compare, the Workbench and setup experiments. It used to appear only after you opened one of those pages. Open a page from a session and **This session** takes you back to it.
+
 ## 0.15.0-beta.1
 
 ### Added

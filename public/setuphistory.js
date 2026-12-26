@@ -62,7 +62,7 @@ export async function viewSetupHistory(view, params, cleanup) {
   let seq = 0;
   async function drawDiff() {
     const my = ++seq;
-    history.replaceState(null, '', `#/setuphistory?${new URLSearchParams({ combo: params.get('combo'), a: A, b: B })}`);
+    history.replaceState(null, '', `#/setuphistory?${new URLSearchParams({ combo: params.get('combo'), a: A, b: B, ...(params.get('from') && { from: params.get('from') }) })}`);
     const box = $('#shDiff');
     if (A === B) { box.innerHTML = '<p class="muted" style="margin:0">Pick two different setups.</p>'; return; }
     let d;
