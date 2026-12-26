@@ -3,7 +3,7 @@
 // and a sector / corner table. Math channels are the driver's own formulas (public/mathchan.js). One cursor and one zoom
 // across every chart and the map; the zoomed range is also what scatter, g-g and histograms use.
 // Every channel carries its provenance badge (Measured / Unconfirmed / Calculated). Data: src/workbench.js.
-import { $, css, esc, api, post, fmt, prettyName, prov, fitProjection, getMirror, cName, gearTxt, emptyHtml } from './util.js';
+import { $, css, esc, api, post, fmt, prettyName, prov, fitProjection, getMirror, cName, gearTxt, emptyHtml, comboBarHtml } from './util.js';
 import { compile, evaluate, order } from './mathchan.js';
 
 const PALETTE = ['--series-1', '--series-2', '--series-3', '--series-4', '#c77dff', '#4dd0e1', '#ff8fab', '#9ccc65'];
@@ -133,7 +133,7 @@ export async function viewWorkbench(view, params, cleanup) {
   const lapName = (l) => `${l.meta.source === 'local' ? `Lap ${l.meta.lap ?? ''}` : `${esc(l.meta.driver || 'Online')}`} · ${fmt(l.meta.ms)}${l.meta.valid ? '' : ' (invalid)'}`;
   const dateTxt = (ms) => (ms ? new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short' }) : '');
   const mineIds = new Set(laps.map((l) => l.meta.id));
-  view.innerHTML = `<div class="race-head"><div><h1>Workbench</h1><div class="sub">${esc(data.combo.track)}${data.combo.layout ? ` ${esc(data.combo.layout)}` : ''} · ${esc(prettyName(data.combo.car))} · any channel, any lap, on distance or time</div></div><span class="spacer"></span>
+  view.innerHTML = `${comboBarHtml(data.combo, null, laps[0].meta.sessionId)}<div class="race-head"><div><h1>Workbench</h1><div class="sub">${esc(data.combo.track)}${data.combo.layout ? ` ${esc(data.combo.layout)}` : ''} · ${esc(prettyName(data.combo.car))} · any channel, any lap, on distance or time</div></div><span class="spacer"></span>
       <div class="seg" role="group" aria-label="x-axis"><button class="small ${st.x === 'dist' ? 'on' : ''}" data-x="dist">Distance</button><button class="small ${st.x === 'time' ? 'on' : ''}" data-x="time">Time</button></div></div>
     ${data.notes.length ? `<div class="card compat-warn"><p class="muted" style="margin:0">${data.notes.map(esc).join(' ')}</p></div>` : ''}
     <div class="card wb-bar"><div class="wb-laps">${laps.map((l, i) => `<span class="wb-chip" style="--c:${color(i)}"><span class="sw"></span>${lapName(l)} <span class="muted">${dateTxt(l.meta.at)}</span>${laps.length > 1 ? `<button class="ghost small" data-rm="${l.meta.id}" aria-label="Remove this lap">✕</button>` : ''}</span>`).join('')}

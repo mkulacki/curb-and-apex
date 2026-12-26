@@ -1,5 +1,5 @@
 // Curb & Apex - browser app (no build step)
-import { $, esc, api, post, fmt, prettyName, bindInfoTips } from './util.js';
+import { $, esc, api, post, fmt, prettyName, bindInfoTips, comboBarHtml } from './util.js';
 import { viewConsistency } from './consistency.js';
 import { viewErrors } from './errors.js';
 import { viewGuide } from './guide.js';
@@ -210,23 +210,14 @@ modeSw.addEventListener('click', (e) => {
 drawMode();
 
 // ------------------------------------------------------------------ combo bar
-// One bar across the pages about one track + car: back to that card on Sessions, and the other pages of the same combo,
-// so you can go from Analysis to Consistency without going back. A page that picks its combo itself (Analysis and
-// Progress open the newest when none is given) says which in view.dataset.combo; otherwise the address's combo= is used.
-const COMBO_PAGES = [['analysis', 'Analysis'], ['consistency', 'Consistency'], ['errors', 'Error map'], ['progress', 'Progress'], ['setuphistory', 'Setup history'], ['coach', 'Coach']];
+// The menu of one track + car (public/util.js comboBarHtml) above the pages that don't draw it themselves (the session
+// page, Compare, Workbench and an experiment do). A page that picks its combo itself (Analysis and Progress open the
+// newest when none is given) says which in view.dataset.combo; otherwise the address's combo= is used.
 const COMBO_TAB = { analysis: 'analysis', consistency: 'consistency', errors: 'errors', progress: 'progress', setuphistory: 'setuphistory', experiments: 'setuphistory', coach: 'coach' };
 function comboBar(route, params) {
   const on = COMBO_TAB[route];
-  const key = on && (view.dataset.combo || params.get('combo'));
-  if (!key) return;
-  const [track, layout = '', car] = key.split('|');
-  if (!track || !car) return;
-  const k = encodeURIComponent(key);
-  view.insertAdjacentHTML('afterbegin', `<div class="combo-bar" role="navigation" aria-label="Pages for this track and car">
-    <a class="cb-back" href="#/?${new URLSearchParams({ track, car })}" title="Back to Sessions, showing this track and car">‹ Sessions</a>
-    <span class="cb-name"><b>${esc(prettyName(track))}</b> ${esc(prettyName(layout))} · ${esc(prettyName(car))}</span>
-    <span class="spacer"></span>
-    <div class="tabs cb-tabs">${COMBO_PAGES.map(([r, l]) => `<a href="#/${r}?combo=${k}" class="${r === on ? 'on' : ''}"${r === on ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div>`);
+  const [track, layout, car] = ((on && (view.dataset.combo || params.get('combo'))) || '').split('|');
+  if (track && car) view.insertAdjacentHTML('afterbegin', comboBarHtml({ track, layout, car }, on, Number(params.get('from'))));
 }
 
 // ------------------------------------------------------------------ router
@@ -301,6 +292,3 @@ queueMicrotask(render); // after all module-level declarations are initialised
 events.addEventListener('lap', () => { forgetCompare(); window.dispatchEvent(new Event('paddock:lapsaved')); }); // a new lap can change the best and the ideal lap
 bindInfoTips(); // the (i) explanations on every page
 initShortcuts(); // sidebar, command palette (Ctrl+K), keyboard shortcuts (public/palette.js)
-
-// ⋯ menus (details.more-menu) close when you click anywhere else
-document.addEventListener('click', (e) => { document.querySelectorAll('details.more-menu[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });

@@ -2,7 +2,7 @@
 // Best lap and average, change against earlier sessions, best / weakest corners, consistency, setups and
 // conditions, lap-time trend, theoretical best, track limits, next practice targets and the AI debrief.
 import { mountOneThing } from './simple.js';
-import { $, css, esc, api, post, fmt, fmtGap, prettyName, SESSION_TYPES, md, prov, aiConfidence, cName } from './util.js';
+import { $, css, esc, api, post, fmt, fmtGap, prettyName, SESSION_TYPES, md, prov, aiConfidence, cName, comboBarHtml } from './util.js';
 import { mountTimeline } from './timeline.js';
 import { mountTelemetry } from './telemetry.js';
 import { mountCarSetup } from './carsetup.js';
@@ -91,14 +91,12 @@ export async function viewReport(view, params, cleanup) {
       ${tl.byCorner.length ? `<ul style="margin:0 0 0 18px;padding:0">${tl.byCorner.map((x) => `<li><b>${cName(x)}</b>: ${x.n} lap${x.n === 1 ? '' : 's'}</li>`).join('')}</ul>` : ''}
       ${tl.unknown ? `<p class="muted" style="font-size:12px;margin:6px 0 0">${tl.unknown} lap${tl.unknown === 1 ? '' : 's'} without the data to tell where.</p>` : ''}`}</div>`;
 
-  view.innerHTML = `
+  view.innerHTML = `${comboBarHtml(r.combo, 'report', id)}
     <div class="cmp-head">
-      <a href="#/"><button class="ghost">← Sessions</button></a>
       <div><h1>${comboTxt(r.combo)}</h1>
         <div class="secondary">${esc(prettyName(r.combo.car))} · ${esc(SESSION_TYPES[r.sessionType] || 'Session')} on ${esc(when(r.startedAt))}</div></div>
       <span class="spacer"></span>
       ${r.best.lapId ? `<a id="rReplay" href="#/compare?laps=${r.best.lapId}&ref=ideal&tab=line&at=0" title="Watch your best lap of this session on the track, against your ideal lap"><button>Replay ▶</button></a>` : ''}
-      <a href="#/consistency?combo=${encodeURIComponent(`${r.combo.track}|${r.combo.layout}|${r.combo.car}`)}&session=${id}"><button>Consistency</button></a>
       <details class="rep-save"><summary class="btnlike" title="One HTML file that opens in any browser, offline">Save as HTML…</summary>
         <div class="card plain rep-save-box"><p class="muted" style="margin:0 0 6px">One file with this report, the lap list and a lap-time chart: no scripts, nothing loaded from the internet. Left out unless you tick them:</p>
           <label class="row"><input type="checkbox" id="rxId"> my driver name and Steam name / ID</label>
@@ -342,9 +340,8 @@ async function viewBasic(view, res, reload, params, cleanup) {
   const valid = laps.filter((l) => l.valid);
   const best = valid.reduce((a, b) => (!a || b.lap_time_ms < a.lap_time_ms ? b : a), null);
   const setups = [...new Set(laps.map((l) => l.setup_name).filter(Boolean))];
-  view.innerHTML = `
+  view.innerHTML = `${comboBarHtml(c, 'report', s?.id ?? c.session_id)}
     <div class="cmp-head">
-      <a href="#/"><button class="ghost">← Sessions</button></a>
       <div><h1>${comboTxt(c)}</h1>
         <div class="secondary">${esc(prettyName(c.car))} · ${esc(SESSION_TYPES[s?.session_type] || 'Session')} on ${esc(when(s?.started_at ?? c.recorded_at))}</div></div>
     </div>

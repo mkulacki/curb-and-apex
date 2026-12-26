@@ -1838,7 +1838,7 @@ html.side-collapsed .lsw.on { background: var(--accent-soft); }
 ul.lb-recent li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 900px) { .lb-feeds { grid-template-columns: 1fr; } }
 
-/* ---- UI cleanup (2026-12): status under the logo, folded Live switches, Ko-fi as an icon, combo bar, ⋯ menus, Tests */
+/* ---- UI cleanup (2026-12): status under the logo, folded Live switches, Ko-fi as an icon, combo bar, Tests */
 /* the live status: the first thing under the logo, as a pill that turns green while a lap is recorded */
 .side > .status { margin: -4px 0 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
 .side > .status.live { border-color: rgba(43, 210, 122, .45); background: linear-gradient(90deg, rgba(43, 210, 122, .12), transparent 80%), var(--surface-2); }
@@ -1877,13 +1877,6 @@ html.side-collapsed button.lsw-ico { flex: none; width: 36px; height: 30px; }
 .combo-bar .cb-name b { color: var(--text-primary); }
 .combo-bar .tabs { margin: 0; border-bottom: 0; flex-wrap: wrap; }
 .combo-bar .tabs a { padding: 6px 13px; font-size: var(--fs-sm); }
-/* ⋯ menu for rarer actions (Sessions: remove invalid laps); opens along its own row, so a card's clipping never hides it */
-.more-menu { position: relative; }
-.more-menu > summary { list-style: none; cursor: pointer; padding: 3px 10px 5px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-weight: 800; line-height: 1; color: var(--text-secondary); user-select: none; }
-.more-menu > summary::-webkit-details-marker { display: none; }
-.more-menu > summary:hover, .more-menu[open] > summary { color: var(--text-primary); background: var(--surface-2); }
-.more-menu-list { position: absolute; right: calc(100% + 6px); top: 50%; transform: translateY(-50%); z-index: 30; display: flex; gap: 6px; padding: 4px; white-space: nowrap;
-  background: var(--surface-1); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 /* ---- Tablet dash page (public/tabletdash.js) */
 .td-url { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 0.02em; color: var(--accent-text); user-select: all; margin: 4px 0; }
 .td-pin { text-align: center; margin: 14px 0; padding: 16px; border-radius: var(--radius); background: var(--surface-2); }

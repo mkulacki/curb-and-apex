@@ -12,7 +12,7 @@ export async function viewGuide(view, params) {
   const page = view.firstElementChild;
   const draw = () => {
     const name = (z) => z.names.join('–');
-    const head = `<div class="cmp-head"><div><h1>Track guide: ${esc(d.trackName)} <span class="muted">${esc(d.layoutName)}</span></h1>
+    const head = `<div class="cmp-head"><a href="#/track?${esc(new URLSearchParams({ id: track, layout }))}"><button class="ghost">‹ Track</button></a><div><h1>Track guide: ${esc(d.trackName)} <span class="muted">${esc(d.layoutName)}</span></h1>
         <div class="secondary">${d.state === 'ok' ? `Calculated from your ${d.laps} valid lap${d.laps === 1 ? '' : 's'} with this car on ${d.tracks === 1 ? 'another track' : `${d.tracks} other tracks`}` : 'For a track you have not driven yet'}</div></div><span class="spacer"></span>
       ${d.cars.length ? `<label class="row">Car <select id="gCar">${d.cars.map((c) => `<option value="${esc(c.car)}" ${c.car === d.car ? 'selected' : ''}>${esc(prettyName(c.car))}</option>`).join('')}</select></label>` : ''}</div>`;
     if (d.state !== 'ok') {

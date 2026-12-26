@@ -197,3 +197,18 @@ export function bindInfoTips() {
   window.addEventListener('scroll', hide, true);
   window.addEventListener('hashchange', hide);
 }
+
+/**
+ * The menu of one track + car, the same on every page about it: back to that card on Sessions, the session you came from,
+ * and each analysis page. on = the page shown ('report' is the session page); session = a session id, carried along as from=.
+ */
+const COMBO_PAGES = [['analysis', 'Analysis'], ['consistency', 'Consistency'], ['errors', 'Error map'], ['progress', 'Progress'], ['setuphistory', 'Setup history'], ['coach', 'Coach']];
+export function comboBarHtml({ track, layout, car }, on, session) {
+  const q = (r) => new URLSearchParams({ combo: `${track}|${layout ?? ''}|${car}`, ...(session && { from: session }), ...(session && r === 'consistency' && { session }) });
+  const pages = [...(session ? [['report', 'This session', `#/report?session=${session}`]] : []), ...COMBO_PAGES.map(([r, l]) => [r, l, `#/${r}?${q(r)}`])];
+  return `<div class="combo-bar" role="navigation" aria-label="Pages for this track and car">
+    <a class="cb-back" href="#/?${esc(new URLSearchParams({ track, car }))}" title="Back to Sessions, showing this track and car">‹ Sessions</a>
+    <span class="cb-name"><b>${esc(prettyName(track))}</b> ${esc(prettyName(layout))} · ${esc(prettyName(car))}</span>
+    <span class="spacer"></span>
+    <div class="tabs cb-tabs">${pages.map(([r, l, h]) => `<a href="${esc(h)}" class="${r === on ? 'on' : ''}"${r === on ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</div></div>`;
+}

@@ -1,5 +1,5 @@
 // Compare page (#/compare): laps against a reference (public/telemetry.js) and the racing line replay. Split from app.js.
-import { $, esc, fmt, prettyName } from './util.js';
+import { $, esc, fmt, prettyName, comboBarHtml } from './util.js';
 import { mountReplay } from './replay.js';
 import { mountTelemetry, getCompare, compatHtml, compatKey, compatAccepted, acceptCompat } from './telemetry.js';
 
@@ -11,12 +11,10 @@ export async function viewCompare(view, params, cleanup, { hasKey }) {
   view.innerHTML = '<div class="card"><span class="spinner"></span> Loading telemetry…</div>';
   const data = await getCompare(lapIds, ref);
   const lap0 = data.laps[0]?.meta ?? data.ref.meta;
-  const back = lap0?.session_id ? `#/report?session=${lap0.session_id}` : '#/';
   const url = (s, t = tab) => `#/compare?laps=${s.laps.join(',')}&ref=${s.ref}${s.corner ? `&c=${encodeURIComponent(s.corner)}` : ''}${t === 'line' ? '&tab=line' : ''}`;
   let st = { laps: lapIds, ref, corner: params.get('c') };
-  view.innerHTML = `
+  view.innerHTML = `${comboBarHtml(data.combo, null, lap0?.session_id)}
     <div class="cmp-head">
-      <a href="${back}"><button class="ghost">← ${lap0?.session_id ? 'Session' : 'Sessions'}</button></a>
       <div><h1>${esc(prettyName(data.combo.track))} <span class="muted">${esc(prettyName(data.combo.layout))}</span></h1>
         <div class="secondary">${esc(prettyName(data.combo.car))} · best lap ${fmt(data.bestMs)}, ideal lap ${fmt(data.idealMs)}</div></div>
     </div>

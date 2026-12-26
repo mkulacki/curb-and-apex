@@ -3,7 +3,7 @@
 // typical laps of each setup, leaves out laps that would make the comparison unfair (each with its reason) and says
 // "inconclusive" when the laps can't tell. It never loads a setup into the game: the driver does that in the game's
 // setup screen. Data: /api/experiments (src/experiments.js, rules in src/experimentstats.js).
-import { $, esc, api, post, fmt, fmtGap, prettyName, prov } from './util.js';
+import { $, esc, api, post, fmt, fmtGap, prettyName, prov, comboBarHtml } from './util.js';
 
 const STATUS = { planned: 'Planned', running: 'Running', reviewed: 'Reviewed', archived: 'Archived' };
 const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -253,7 +253,7 @@ function page(d, opts, editable) {
         <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:10px"><button id="exReview"${d.stints.length && !P.open ? '' : ' disabled title="Drive and end at least one stint first"'}>Save the result</button>
           <button id="exArchive" class="ghost">Archive</button></div></div>`;
 
-  return `${head}${warnHtml}<div class="note-err" id="exMsg" role="alert"></div>${meta}${setupsCard}${planCard}${resultCard}${fbCard}${journal}${review}`;
+  return `${comboBarHtml(d.combo, 'setuphistory')}${head}${warnHtml}<div class="note-err" id="exMsg" role="alert"></div>${meta}${setupsCard}${planCard}${resultCard}${fbCard}${journal}${review}`;
 }
 
 /** The experiments card on the Setup history page: this car + track's experiments and a way to start one. */
