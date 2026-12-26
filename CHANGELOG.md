@@ -2,7 +2,7 @@
 
 All notable changes to Curb & Apex (AC EVO Paddock until 0.13). Newest first.
 
-## Unreleased
+## 0.16.0-beta.1
 
 ### Added
 - **Website: a page for the weekly challenge,** with a countdown, points, seasons of six weeks and the winners of past weeks.
