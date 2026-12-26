@@ -282,7 +282,7 @@ export function openTrackPicker(opts) {
       const l = t.layouts.find((x) => x.key === sel.layout && t.id === sel.id) || t.layouts[0];
       const mine = t.laps ? `<span class="muted" style="font-size:12px">${t.laps} lap${t.laps > 1 ? 's' : ''}</span>` : '';
       return `<div class="track-pick ${t.id === sel.id ? 'on' : ''}" data-t="${esc(t.id)}">
-        <div class="track-map" data-go="${esc(l.key)}">${l.hasMap ? `<img loading="lazy" alt="" src="/api/tracks/map?track=${encodeURIComponent(t.id)}&layout=${encodeURIComponent(l.key)}">` : ''}</div>
+        <div class="track-map" data-go="${esc(l.key)}">${l.hasMap ? `<img loading="lazy" alt="" src="/api/tracks/map?v=2&track=${encodeURIComponent(t.id)}&layout=${encodeURIComponent(l.key)}">` : ''}</div>
         <div class="body"><div class="row" style="gap:8px"><b>${esc(t.name)}</b>${sourceBadge(t)}<span class="spacer"></span><span class="muted" style="font-size:12px">${esc(t.country || '')}</span></div>
           ${mine}
           <div class="pills">${t.layouts.map((x) => { const d = dOf(t, x); return `<button class="pill ${t.id === sel.id && x.key === sel.layout ? 'on' : ''}" data-l="${esc(x.key)}" title="${x.lengthM ? (x.lengthM / 1000).toFixed(2) + ' km' : ''}${d?.laps ? `, ${d.laps} laps` : ''}">${esc(x.name)}${x.lengthM ? ` <span class="muted">${(x.lengthM / 1000).toFixed(1)} km</span>` : ''}${d?.bestMs ? `, ${fmt(d.bestMs)}` : ''}</button>`; }).join('')}</div></div></div>`;

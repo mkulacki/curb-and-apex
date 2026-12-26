@@ -161,7 +161,7 @@ function outlineSvg(o) {
   const [sx, sy] = o.points[0], [ex, ey] = o.points.at(-1);
   const path = `M${o.points.map((p) => p.join(',')).join('L')}${Math.hypot(ex - sx, ey - sy) < 60 ? 'Z' : ''}`;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return `<svg class="hero-map${getMirror() ? ' mirror' : ''}" viewBox="-80 -80 1160 1160" preserveAspectRatio="xMidYMid meet">
+  return `<svg class="hero-map${getMirror() ? '' : ' flip'}" viewBox="-80 -80 1160 1160" preserveAspectRatio="xMidYMid meet">
     <path class="hm-road" d="${path}"/><path class="hm-line" d="${path}" pathLength="1"/>
     <circle class="hm-start" cx="${sx}" cy="${sy}" r="15"/>
     ${still ? '' : `<circle class="hm-car" r="13"><animateMotion dur="14s" begin="1.4s" repeatCount="indefinite" path="${path}"/></circle>`}</svg>`;
