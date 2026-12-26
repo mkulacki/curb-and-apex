@@ -292,6 +292,3 @@ queueMicrotask(render); // after all module-level declarations are initialised
 events.addEventListener('lap', () => { forgetCompare(); window.dispatchEvent(new Event('paddock:lapsaved')); }); // a new lap can change the best and the ideal lap
 bindInfoTips(); // the (i) explanations on every page
 initShortcuts(); // sidebar, command palette (Ctrl+K), keyboard shortcuts (public/palette.js)
-
-// ⋯ menus (details.more-menu) close when you click anywhere else
-document.addEventListener('click', (e) => { document.querySelectorAll('details.more-menu[open]').forEach((d) => { if (!d.contains(e.target)) d.open = false; }); });

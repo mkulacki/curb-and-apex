@@ -1252,7 +1252,7 @@ test('sidebar Live switches: shown, flipped, and the Settings page follows them'
   assert.deepEqual(errors, []);
 });
 
-test('UI cleanup: folded Live switches, the combo bar across a track + car, the ⋯ menu on Sessions (2026-12)', { skip }, async () => {
+test('UI cleanup: folded Live switches, the combo bar across a track + car (2026-12)', { skip }, async () => {
   await js("localStorage.removeItem('side.liveOpen'); 1");
   await go('#/home', "document.querySelector('#liveSw .lsw-ico[data-sw=hud]')");
   // folded: the icon row shows, the labelled list does not; "All" unfolds it and is remembered
