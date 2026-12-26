@@ -208,7 +208,7 @@ The tyre data comes from AC EVO's own tyre block; suspension travel and slip ang
 
 Curb & Apex reads AC EVO's own track data straight from the game's `content.kspkg`. It reads the archive in place, read-only, and never extracts or modifies it. The game folder is found through Steam, or you can set it in *Settings*. For every track and layout this gives:
 
-- **Map:** the game's own map drawing, shown on the *Tracks* tab.
+- **Map:** drawn from the game's racing line, always north up, shown on the *Tracks* tab.
 - **Track model:** the real left/right edges, the AI ideal line, the pit lane, the start/finish line and the sector lines. These come from the game's timing gates.
 - **Corners:** found from the track's shape, so T1, T2… are the same in every car. They're used in compare, consistency, the ideal lap, the HUD's corner deltas, the compare map (real track surface) and the replay.
 

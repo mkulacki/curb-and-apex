@@ -62,8 +62,7 @@ export async function viewTrack(view, params, cleanup) {
           <tr><td>Track width</td><td>${m.width.known ? `${m.width.median} m <span class="muted">(${m.width.min}–${m.width.max} m)</span>`
             : '<span class="muted">not in the game data (drawn as 10 m)</span>'}</td></tr>
           <tr><td>Pit lane</td><td>${m.pit ? 'yes' : '—'}</td></tr>
-        </tbody></table>
-        ${l.hasMap ? `<div class="track-map small"><img src="${mapUrl(t.id, l.key)}" alt="game map"></div><div class="muted" style="font-size:12px">The game's own map</div>` : ''}</div>
+        </tbody></table></div>
         <div class="card"><h2 style="margin-top:0">Your laps here</h2>
           ${combos.length ? `<table><thead><tr><th>Car</th><th>Laps</th><th>Best</th><th>Ideal</th><th></th></tr></thead><tbody>${combos.map((c) =>
             `<tr><td>${esc(prettyName(c.car))}</td><td>${c.laps}</td><td>${fmt(c.bestMs)}</td><td class="muted">${fmt(c.idealMs)}</td>
