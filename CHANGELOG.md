@@ -18,6 +18,7 @@ All notable changes to Curb & Apex (AC EVO Paddock until 0.13). Newest first.
 - Home: a white dot stood beside the track until the lap animation began.
 - Light theme: ticked checkboxes and the chosen button of a switch were still green from the old look.
 - The pin in the sidebar's **Live** switches stood too high.
+- Settings: a HUD slider moved just before or while a layout changed could still jump back and lose the change.
 
 ## 0.16.0-beta.1
 
