@@ -107,6 +107,32 @@ test('old laps fall out of "last 7 days" by the clock given', () => {
   assert.equal(d.totals.last30, d.totals.laps);
 });
 
+test('laps per day: seven calendar days, today last, and "last 7 days" is their sum at any time of day', () => {
+  const [y, m, d] = [2026, 9, 25].map(Number), laps = svc.dashboard().totals.laps; // 25 October 2026: the clocks change in Europe
+  for (const hour of [0, 12, 23]) {
+    const { perDay } = svc.dashboard({ now: new Date(y, m, d, hour, 30).getTime() }).totals;
+    assert.deepEqual(perDay.map((x) => Number(x.day.slice(-2))), [19, 20, 21, 22, 23, 24, 25], `at ${hour}:30`);
+  }
+  const last = new Date(Math.max(...db.listLaps().map((l) => l.recorded_at)));
+  const on = (add, hour) => svc.dashboard({ now: new Date(last.getFullYear(), last.getMonth(), last.getDate() + add, hour, 59).getTime() }).totals;
+  for (const hour of [0, 23]) {
+    const t = on(6, hour);
+    assert.equal(t.last7, t.perDay.reduce((n, x) => n + x.laps, 0));
+    assert.ok(t.perDay[0].laps > 0 && t.last7 <= laps, 'six days later the day is the first bar');
+    assert.equal(on(7, hour).perDay.some((x) => x.day === t.perDay[0].day), false, 'a week later it is gone');
+  }
+});
+
+test('the drawn circuit has north up and is not mirrored, like every track map', async () => {
+  const { fitProjection } = await import('../public/util.js'), { miniCircuit } = await import('../public/art.js');
+  const { bestLapId } = svc.overview().combos[0], { points } = svc.trackOutline(bestLapId), { x, z } = svc.getResampled(bestLapId).R;
+  const step = Math.max(1, Math.floor(x.length / 240)), every = (a) => a.filter((_, i) => i % step === 0), [sx, sz] = [every(x), every(z)];
+  const P = fitProjection(sx, sz, 1000, 1000, 0, true); // the same points: the outline fits its box to the ones it keeps
+  assert.equal(points.length, sx.length);
+  points.forEach(([px, py], i) => { const [mx, my] = P(sx[i], sz[i]); assert.ok(Math.abs(px - mx) <= 0.51 && Math.abs(py - my) <= 0.51, `point ${i}`); });
+  assert.ok(miniCircuit({ w: 1000, h: 1000, points }).includes(`d="M${points[0].join(' ')}`), 'drawn as it is, without "Flip map"');
+});
+
 // ---------------------------------------------------------------- PL5: next step and recent progress
 test('next step: from the last session, with evidence quoting stored values only', () => {
   const d = svc.dashboard();

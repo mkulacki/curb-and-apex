@@ -55,7 +55,7 @@ AC EVO shared memory ──(koffi, 60 Hz loop in server.js)──> src/shm.js �
 
 ### Frontend structure
 
-`public/app.js` is the shell: the router (`#/home`, `#/`, `#/report`, `#/compare`, `#/progress`, `#/consistency`, `#/setuphistory`, `#/coach`, `#/development`, `#/race`, `#/setups`, `#/tracks`, `#/track`, `#/game`, `#/mods`, `#/settings`), the status line and nav dots; `public/palette.js` holds the sidebar toggle, the command palette and the shortcuts. Each render gets its own cleanup list. One module per page (`sessions.js`, `compare.js`, `game.js`, `settingspage.js`,  (`race.js`, `setups.js`, `reports.js`, `telemetry.js`, `replay.js`, `carsetup.js`, …), with shared helpers in `util.js`. The design tokens are CSS custom properties in `style.css` (dark first, light via `prefers-color-scheme`).
+`public/app.js` is the shell: the router (`#/home`, `#/`, `#/report`, `#/compare`, `#/progress`, `#/consistency`, `#/setuphistory`, `#/coach`, `#/development`, `#/race`, `#/setups`, `#/tracks`, `#/track`, `#/game`, `#/mods`, `#/settings`), the status line and nav dots; `public/palette.js` holds the sidebar toggle, the command palette and the shortcuts. Each render gets its own cleanup list. One module per page (`sessions.js`, `compare.js`, `game.js`, `settingspage.js`,  (`race.js`, `setups.js`, `reports.js`, `telemetry.js`, `replay.js`, `carsetup.js`, …), with shared helpers in `util.js` and every drawn graphic (circuits, the car, medals, gauges, the pictures of empty pages) in `art.js`. The design tokens are CSS custom properties in `style.css` (dark first, light via `prefers-color-scheme`).
 
 ## Integration boundaries (PL0, line references refreshed in PL2)
 

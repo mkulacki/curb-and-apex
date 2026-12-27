@@ -4,6 +4,7 @@
 // and shared. Car and track are picked from the latest sessions in one click, or separately.
 import { $, esc, api, post, fmt, prov } from './util.js';
 import { openGarage, openTrackPicker, thumbUrl } from './garage.js';
+import { carArt } from './art.js';
 import { mountSetupEditor, FROM, ago } from './setupeditor.js';
 
 const LS = 'setups.view3';
@@ -82,7 +83,7 @@ export async function viewSetups(view, params, cleanup) {
   // ---------------------------------------------------------------- list
   function listHtml() {
     // no car yet: say what opens here, one button to the garage, and the cars that already have setups as cards
-    if (!st.car) return `<div class="card empty setups-empty"><svg class="pick-ic" viewBox="0 0 96 34" aria-hidden="true"><path d="M5 26v-4c0-2.5 1.5-3.6 4-4.2l15-3.3C33 7.5 40 5.5 48 5.5h12c8 0 13 3 19 8.5l9 2.2c2.6.7 4 2.2 4 4.8v5"/><path d="M31 14.5c6-4.6 11-6 17-6h9c5 0 9 2 13 6z"/><circle cx="23" cy="26" r="6"/><circle cx="75" cy="26" r="6"/><path d="M5 26h12M29 26h40M81 26h11"/></svg>
+    if (!st.car) return `<div class="card empty setups-empty">${carArt()}
       <h2>Pick a car</h2><p>Its saved setups, the game's own default setups and the AI engineer open here.</p>
       <div class="row"><button class="primary" data-pcar-main>Choose a car…</button></div>
       ${st.cars.length ? `<div class="mini-grid setups-cars">${st.cars.map((x) => { const c = carById(x.carId); return `<button class="mini" data-car-main="${esc(x.carId)}">

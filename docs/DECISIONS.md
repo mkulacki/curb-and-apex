@@ -460,3 +460,13 @@ Made without asking:
 
 - **D-DS-1:** the parts live in `data\seasons` (they hold the driver's name and Steam ID, as the game's own file does, so they stay in `data\`). Only a save of a session not driven yet is kept. A weekend's later saves carry results and the next session's id, and are skipped.
 - **D-DS-2:** the AI grid of a race is not assembled from parts. Too many parts (entrylist, mutable data, rules) would have to line up, and a wrong one could start a broken race.
+
+## 2026-12-26: Drawn graphics (`public/art.js`)
+
+The user asked for nicer graphics in the web app. Made without asking:
+
+- **D-GR-1, drawn, not pictures:** every new graphic is SVG made by `public/art.js`: no image files, no dependency, sharp at any size, and the circuits are the driver's own lap. Drawings are `aria-hidden`; what they show also stands as text (the speed under the pointer is the one extra). Movement stops with "reduce motion".
+- **D-GR-2, the kerb is decoration only:** red and white (`--kerb-r`, `--kerb-w`, from the logo) mark page titles and the Home hero. They never show a state: red as a state is `--critical` / `--slower`, with words.
+- **D-GR-3, speed is one hue:** `SPEED_RAMP` goes from dark (slow) to light (fast) in eight even steps of lightness, so it also reads without colour vision, and keeps clear of the timing colours (purple best, green personal best, yellow slower). The circuits stand on a dark tile in both themes, so there is one ramp.
+- **D-GR-4, medals:** the metal is the step on the achievement's own ladder (bronze, silver, gold, then up), sent by the server as `tier`. The page does not guess it from the numbers.
+- **D-GR-5, small circuits are read when they scroll into view:** `GET /api/laps/<id>/outline`, once per lap; the server keeps the last 200.

@@ -3,6 +3,7 @@ import { $, esc, api, post, fmt, fmtGap, prettyName, SESSION_TYPES } from './uti
 import { lapsBlock, bindLaps } from './reports.js';
 import { tagChips } from './notes.js';
 import { thumbUrl } from './garage.js';
+import { circuitSlot, mountCircuits } from './art.js';
 
 // ================================================================== SESSIONS
 // The Sessions page lists sessions, by track & car (one card per combo) or by date. A row is the session's summary;
@@ -164,8 +165,9 @@ export async function viewSessions(view, params, shell) {
     </div>
     ${body}`;
   bindImport($('#imp'));
-  // the car render is optional: no render (a mod car, or the game's files can't be read) leaves the dark panel
-  view.querySelectorAll('.combo-img img').forEach((img) => img.addEventListener('error', () => img.remove()));
+  // the car render is optional: no render (a mod car, or the game's files can't be read) leaves the circuit alone
+  view.querySelectorAll('.combo-img img').forEach((img) => img.addEventListener('error', () => { img.closest('.combo-img').classList.remove('has-car'); img.remove(); }));
+  mountCircuits(view);
   [['#f-track', 'track'], ['#f-car', 'car'], ['#f-order', 'order'], ['#f-tag', 'tag']].forEach(([sel, k]) => {
     if ($(sel)) $(sel).onchange = (e) => {
       lapView[k] = e.target.value;
@@ -210,7 +212,7 @@ function comboCard(c, laps, summaries) {
   const gapIdeal = c.bestMs && c.idealMs ? c.idealMs - c.bestMs : null;
   return `<section class="card combo-card" data-combo="${esc(c.key)}">
     <div class="combo-top">
-    <div class="combo-img" aria-hidden="true">${c.carId ? `<img loading="lazy" alt="" src="${thumbUrl(c.carId)}">` : ''}</div>
+    <div class="combo-img${c.carId ? ' has-car' : ''}" aria-hidden="true">${c.carId ? `<img loading="lazy" alt="" src="${thumbUrl(c.carId)}">` : ''}${circuitSlot(c.bestLapId, 130)}</div>
     <div class="combo-main">
     <div class="combo-head">
       <div><div class="title">${esc(prettyName(c.track))} <span class="muted">${esc(prettyName(c.layout))}</span></div><div class="secondary">${esc(prettyName(c.car))}</div></div>

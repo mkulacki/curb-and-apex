@@ -192,6 +192,7 @@ test('achievements: reached at the lap that crossed the line, progress for locke
   assert.equal(get('challenges-1').unlockedAt, T0 + 9);
   assert.equal(get('weekends-1').unlockedAt, T0 + 7, 'at its first lap; a weekend without laps does not count');
   assert.ok(get('consistency-80').unlockedAt != null, 'session 2 is very consistent');
+  assert.deepEqual([get('laps-1').tier, get('laps-100').tier, get('valid-1').tier], [0, 1, 0], 'the step on its ladder: the metal of its medal');
   const live = ach.compute({ laps, live: 2 });
   assert.equal(live.find((a) => a.id === 'consistency-80').unlockedAt, null, 'not from the session being driven');
   // personal bests: lap 3 and 4 beat the combo's best (lap 2 is the first valid one, not a PB beaten)

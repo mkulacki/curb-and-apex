@@ -1002,6 +1002,12 @@ test('HUD layouts: apply a built-in one, save the look under a name, context pro
   await js("{ const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (String(u).includes('/api/hudlayouts')) { window.fetch = f; await new Promise((ok) => setTimeout(ok, 150)); window.__late = 1; } return r; }; const x = document.querySelector('[data-hltype=\"1\"]'); x.value = 'My focus'; x.dispatchEvent(new Event('change')); const r = document.querySelector('#hudCueHold'); r.value = 5000; r.dispatchEvent(new Event('input')); } 1");
   await waitFor("window.__late && document.querySelector('#hlMsg').textContent === 'Saved ✓'", 'profile saved');
   assert.equal(await js("document.querySelector('#hudCueHoldV').textContent"), '5 s');
+  // the same when the page hears of a layout change, or Apply is pressed, while the slider still waits to be saved
+  const cue = async (ms, then) => { await js(`{ const r = document.querySelector('#hudCueHold'); r.value = ${ms}; r.dispatchEvent(new Event('input')); ${then} } 1`); await sleep(700); return [await js("document.querySelector('#hudCueHoldV').textContent"), (await api('/api/settings')).body.hud.cueHoldMs]; };
+  const heard = (current) => `window.dispatchEvent(new CustomEvent('paddock:switches', { detail: { ...x, layout: { ...x.layout, current: '${current}' } } }));`;
+  await js("fetch('/api/switches').then((r) => r.json()).then((x) => { window.x = x; })");
+  assert.deepEqual(await cue(7000, heard('one') + heard('two')), ['7 s', 7000], 'a layout change heard of');
+  assert.deepEqual(await cue(8000, "document.querySelector('#hlPick').value = 'Focus'; document.querySelector('#hlApply').click();"), ['8 s', 8000], 'Apply');
   const v = (await api('/api/hudlayouts')).body;
   assert.equal(v.auto, true);
   assert.equal(v.byType['1'], 'My focus');

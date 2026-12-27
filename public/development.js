@@ -4,6 +4,7 @@
 // src/achievements.js, src/weekends.js).
 import { esc, api, post, fmt, prettyName, emptyHtml, SESSION_TYPES, info } from './util.js';
 import { drillHtml, wireDrills } from './practice.js';
+import { medalSvg } from './art.js';
 
 const day = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 const when = (t) => new Date(t).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -174,9 +175,8 @@ function drawAchievements(box, a, all = false) {
       <button class="small ghost" id="achAll">${all ? 'Show next steps only' : 'Show all steps'}</button></div>
     <p class="muted s" style="margin:4px 0 12px">${all ? 'Every step.' : 'What you reached and the next step of each.'} ${info('Worked out from your laps, sessions, goals and race weekends, with the day each was reached.')}</p>
     <div class="ach-groups">${[...groups].map(([g, xs]) => `<div><h3>${esc(g)}</h3><ul class="ach-list">${xs.map((x) => `<li class="ach ${x.unlockedAt ? 'got' : 'locked'}${x.isNew ? ' new' : ''}">
-      <span class="ach-ic" aria-hidden="true">${x.unlockedAt ? '★' : '☆'}</span><span class="ach-t"><b>${esc(x.title)}</b>${x.isNew ? ' <span class="badge best">new</span>' : ''}<span class="muted s">${esc(x.text)}</span>
-      <span class="s ${x.unlockedAt ? '' : 'muted'}">${x.unlockedAt ? `reached ${esc(day(x.unlockedAt))}` : esc(need(x))}</span></span>
-      ${x.unlockedAt ? '' : `<span class="ach-bar" aria-hidden="true"><i style="width:${Math.round((100 * x.have) / x.need)}%"></i></span>`}</li>`).join('')}</ul></div>`).join('')}</div>`;
+      ${medalSvg(x)}<span class="ach-t"><b>${esc(x.title)}</b>${x.isNew ? ' <span class="badge best">new</span>' : ''}<span class="muted s">${esc(x.text)}</span>
+      <span class="s ${x.unlockedAt ? '' : 'muted'}">${x.unlockedAt ? `reached ${esc(day(x.unlockedAt))}` : esc(need(x))}</span></span></li>`).join('')}</ul></div>`).join('')}</div>`;
   box.querySelector('#achAll').onclick = () => drawAchievements(box, a, !all);
 }
 

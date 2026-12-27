@@ -76,14 +76,14 @@ export function state({ laps, goals = [], weekends = [], live = null }) {
   return s;
 }
 
-/** Every achievement: {id, group, title, text, need, have, unlockedAt | null}. Score ladders report the best score as "have". */
+/** Every achievement: {id, group, tier (its step on the ladder, 0 = the first), title, text, need, have, unlockedAt | null}. Score ladders report the best score as "have". */
 export function compute(input) {
   const s = state(input);
   const out = [];
   for (const [base, group, steps, measure] of LADDERS) {
     const ev = measure(s);
-    for (const [need, title, text] of steps) {
-      out.push({ id: `${base}-${need}`, group, title, text, need, have: Math.min(ev.length, need), unlockedAt: ev.length >= need ? ev[need - 1] : null });
+    for (const [tier, [need, title, text]] of steps.entries()) {
+      out.push({ id: `${base}-${need}`, group, tier, title, text, need, have: Math.min(ev.length, need), unlockedAt: ev.length >= need ? ev[need - 1] : null });
     }
   }
   return out;

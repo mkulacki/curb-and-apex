@@ -321,14 +321,19 @@ export async function viewSettings(view, cleanup, { restartPaddock, setStatus })
     catch (e) { $('#saved').textContent = e.message; }
   };
   // Curb & Apex HUD look: saved on every change (the HUD picks it up with its next data read)
-  let hudCfg = s.hud, hudT, hudEdits = 0;
-  // an answer that comes after a newer change here is old: it must not undo that change
+  let hudCfg = s.hud, hudT, hudEdits = 0, hudWaits = false; // hudWaits: the newest change here is not on the server yet
+  // an answer is old when a change was made here after it was asked for, or was still waiting to be saved then: it must
+  // not undo that change. Ask with hudAsk(), take the answer with hudTake().
+  const hudAsk = () => (hudWaits ? null : hudEdits);
   const hudTake = (cfg, edits) => { if (edits === hudEdits) hudCfg = cfg; };
+  const hudSend = async () => { // the look as it is on the page, saved now
+    clearTimeout(hudT); const edits = hudEdits;
+    try { hudTake((await post('/api/settings', { hud: hudCfg })).hud, edits); } finally { if (edits === hudEdits) hudWaits = false; }
+  };
   const hudSave = () => {
-    clearTimeout(hudT); const edits = ++hudEdits;
+    clearTimeout(hudT); hudEdits++; hudWaits = true;
     hudT = setTimeout(async () => {
-      try { hudTake((await post('/api/settings', { hud: hudCfg })).hud, edits); $('#hudSaved').textContent = 'Saved ✓'; }
-      catch (e) { $('#hudSaved').textContent = e.message; }
+      try { await hudSend(); $('#hudSaved').textContent = 'Saved ✓'; } catch (e) { $('#hudSaved').textContent = e.message; }
     }, 250);
   };
   const hudShow = () => {
@@ -364,7 +369,7 @@ export async function viewSettings(view, cleanup, { restartPaddock, setStatus })
     });
   };
   const hlDo = async (body, done) => {
-    const edits = hudEdits;
+    const edits = hudAsk();
     try {
       const r = await post('/api/hudlayouts', body);
       hl = { presets: r.presets, list: r.list, auto: r.auto, byType: r.byType };
@@ -374,13 +379,17 @@ export async function viewSettings(view, cleanup, { restartPaddock, setStatus })
   };
   hlShow();
   $('#hlPick').onchange = () => { $('#hlDelete').disabled = hl.presets.includes($('#hlPick').value); };
-  $('#hlApply').onclick = () => { clearTimeout(hudT); hlDo({ action: 'apply', name: $('#hlPick').value }, `“${$('#hlPick').value}” applied ✓`); };
+  $('#hlApply').onclick = async () => {
+    const name = $('#hlPick').value;
+    // a change still waiting is saved first: a built-in layout keeps the extras, size, background and cue time
+    if (hudWaits) try { await hudSend(); } catch (e) { $('#hlMsg').textContent = e.message; return; }
+    await hlDo({ action: 'apply', name }, `“${name}” applied ✓`);
+  };
   $('#hlDelete').onclick = () => hlDo({ action: 'delete', name: $('#hlPick').value }, 'Deleted ✓');
   $('#hlSave').onclick = async () => {
-    clearTimeout(hudT);
-    const name = $('#hlName').value.trim(), edits = hudEdits;
+    const name = $('#hlName').value.trim();
     // the look above is saved first (a change may still be waiting), then stored under the name
-    try { hudTake((await post('/api/settings', { hud: hudCfg })).hud, edits); } catch (e) { $('#hlMsg').textContent = e.message; return; }
+    try { await hudSend(); } catch (e) { $('#hlMsg').textContent = e.message; return; }
     await hlDo({ action: 'save', name }, `Saved as “${name}” ✓`);
     if (hlNames().includes(name)) { $('#hlPick').value = name; $('#hlName').value = ''; hlShow(); }
   };
@@ -402,7 +411,7 @@ export async function viewSettings(view, cleanup, { restartPaddock, setStatus })
     sp = { ...sp, on: x.spotter, points: x.spotterPoints };
     $('#spOn').checked = x.spotter; $('#spPoints').value = x.spotterPoints;
     if (swLayout !== undefined && x.layout.current !== swLayout) {
-      const edits = hudEdits;
+      const edits = hudAsk();
       try { hudTake((await api('/api/settings')).hud, edits); hudShow(); } catch { /* shown again the next time the page opens */ }
     }
     swLayout = x.layout.current;
@@ -430,8 +439,8 @@ export async function viewSettings(view, cleanup, { restartPaddock, setStatus })
   };
   $('#akClear').onclick = () => akSave('');
   $('#hudReset').onclick = async () => {
-    clearTimeout(hudT);
-    try { hudCfg = (await post('/api/settings', { hud: {} })).hud; hudShow(); $('#hudSaved').textContent = 'Defaults restored ✓'; }
+    clearTimeout(hudT); hudWaits = false; const edits = ++hudEdits; // the defaults replace a change still waiting
+    try { hudTake((await post('/api/settings', { hud: {} })).hud, edits); hudShow(); $('#hudSaved').textContent = 'Defaults restored ✓'; }
     catch (e) { $('#hudSaved').textContent = e.message; }
   };
   // preview background (remembered in this browser only)

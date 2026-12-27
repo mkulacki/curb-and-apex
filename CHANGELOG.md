@@ -2,6 +2,24 @@
 
 All notable changes to Curb & Apex (AC EVO Paddock until 0.13). Newest first.
 
+## Unreleased
+
+### Added
+- **The circuit on Home is drawn properly:** the road with kerbs at the corners, corner names, a start line, your line coloured by speed (dark is slow, light is fast) and a car lapping at your own pace. Point at the track to see the speed there.
+- **Small track drawings** in Sessions and in the lists on Home, so you recognise a track at a glance.
+- **Achievements are medals:** the ring fills as you get closer, and the metal goes up with each step.
+
+### Changed
+- **New graphics in the whole app:** kerb stripes on the page titles, gauges for the scores, bars for the laps of the last 7 days, a picture for each session type on Race, and a drawn car, track or road where a page has nothing to show yet. Cars the game has no picture of get a drawn one.
+- **Tracks:** when the game's files are not found, the page has a button to set the AC EVO folder.
+- Home: **Last 7 days** counts whole days, today included, the same days as its bars.
+
+### Fixed
+- Home: a white dot stood beside the track until the lap animation began.
+- Light theme: ticked checkboxes and the chosen button of a switch were still green from the old look.
+- The pin in the sidebar's **Live** switches stood too high.
+- Settings: a HUD slider moved just before or while a layout changed could still jump back and lose the change.
+
 ## 0.16.0-beta.1
 
 ### Added
