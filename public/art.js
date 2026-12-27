@@ -25,7 +25,7 @@ function smooth(pts, closed = false) {
 
 /** What the drawings need to know about an outline (src/service.js trackOutline), in the direction the maps are drawn. */
 function geometry(o) {
-  const pts = getMirror() ? o.points.map(([x, y]) => [o.w - x, y]) : o.points;
+  const pts = getMirror() ? o.points : o.points.map(([x, y]) => [o.w - x, y]); // north up; "Flip map" swaps left and right
   const n = pts.length, closed = Math.hypot(pts[0][0] - pts[n - 1][0], pts[0][1] - pts[n - 1][1]) < 60;
   const at = (i) => (closed ? pts[((i % n) + n) % n] : pts[clamp(i, 0, n - 1)]);
   // the direction of travel at a point, over a few points: one step is too short to be steady

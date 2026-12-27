@@ -5,6 +5,7 @@ import { esc, api, fmt, fmtGap, prettyName, beatIt } from './util.js';
 const left = (ms) => { const h = Math.max(0, Math.round(ms / 3600e3)); return h >= 48 ? `${Math.round(h / 24)} days left` : `${h} h left`; };
 
 export async function mountChallenge(el, { compact = false } = {}) {
+  if (!el) return; // the page was left while it loaded
   let d;
   try { d = await api(`/api/board/challenge${compact ? '?auto=1' : ''}`); } catch { el.hidden = true; return; } // offline or an older board: no card
   const c = d.challenge;

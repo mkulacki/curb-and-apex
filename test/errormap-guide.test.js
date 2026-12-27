@@ -145,3 +145,12 @@ test('a layout without a start gate takes its start from the first timed lap see
   assert.equal(svc.trackModel('Laguna Seca', 'GP'), k, 'learnt once');
   assert.equal(svc.trackModel('Monza', 'GP').startKnown, true);
 });
+
+test('track maps: north up (x east, z south in the game), the small pictures too', async () => {
+  const { fitProjection } = await import('../public/util.js'), { lineSvg } = await import('../src/trackdata.js');
+  const P = fitProjection([0, 100], [0, 100], 100, 100, 0, true), F = fitProjection([0, 100], [0, 100], 100, 100, 0, false);
+  assert.deepEqual([P(100, 0), P(0, 100)], [[100, 0], [0, 100]]); assert.deepEqual(F(100, 0), [0, 0]);
+  const pts = Array.from({ length: 40 }, (_, i) => ({ x: i < 20 ? i * 10 : 190, z: i < 20 ? 0 : (i - 19) * 10 })); // east, then south
+  const xy = [...lineSvg(pts).match(/d="M([^Z]+)Z/)[1].split('L')].map((s) => s.split(' ').map(Number));
+  assert.ok(xy[19][0] > xy[0][0] && xy[39][1] > xy[19][1]); assert.equal(lineSvg([]), null);
+});

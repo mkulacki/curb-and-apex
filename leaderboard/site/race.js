@@ -3,7 +3,7 @@
 import { api, telOf, fill, note, esc, lapTime, boardUrl, raceUrl, driverLink, copyLink, q, $ } from './site.js';
 import { compareLaps, duelHtml } from './shared/boardparts.js';
 
-const ROAD_M = 12, CAR = { l: 4.6, w: 2 }, COLOURS = ['#00e5ff', '#eceeea'], RED = '#ff5257';
+const ROAD_M = 12, OFF_M = 30, CAR = { l: 4.6, w: 2 }, COLOURS = ['#00e5ff', '#eceeea'], RED = '#ff5257';
 const TOP = 84; // kept free for the gap when the whole track is shown
 const SPEEDS = [0.5, 1, 2, 4], NEAR = { min: 120, max: 420 }; // metres across the picture when following the cars
 const LEAD_IN_MS = 2500; // a corner is shown from this long before it
@@ -30,6 +30,29 @@ export function gapAt(a, b, ms) {
   return (mix(a.t, i) - mix(b.t, i)) / 1000;
 }
 
+/** The nearest sample of a line to a point: [sample, metres]. */
+const nearest = (l, x, z) => { let at = 0, best = Infinity; for (let i = 0; i < l.x.length; i++) { const d = Math.hypot(l.x[i] - x, l.z[i] - z); if (d < best) { best = d; at = i; } } return [at, best]; };
+export const roadUrl = (track, layout) => `/tracks/${`${track} ${layout}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.json`;
+/** A road file (src/tools/site-tracks.js: flat [x, z, x, z, ...] in decimetres) as {left, right, x, z (its middle), kerbs}. */
+export function readRoad(f) {
+  const line = (a) => ({ x: a.filter((_, i) => i % 2 === 0).map((v) => v / 10), z: a.filter((_, i) => i % 2).map((v) => v / 10) });
+  const left = line(f.left), right = line(f.right), mid = (k) => left[k].map((v, i) => (v + right[k][i]) / 2);
+  return { left, right, x: mid('x'), z: mid('z'), kerbs: f.kerbs.map((k) => ({ in: line(k.in), out: line(k.out) })) };
+}
+/** The road of a track the site has no file for (a mod): the line of a lap, its end led back to its start. */
+export function roadFromLap(lap) {
+  const x = smooth(lap.x, 6), z = smooth(lap.z, 6), n = x.length, last = n - 1, back = Math.min(last, 100), dx = x[0] - x[last], dz = z[0] - z[last];
+  for (let i = n - back; i < n; i++) { const u = (i - (last - back)) / back, k = u * u * (3 - 2 * u); x[i] += dx * k; z[i] += dz * k; }
+  return { x, z };
+}
+const roadOf = async (track, layout, lap) => {
+  try {
+    const r = await fetch(roadUrl(track, layout)), road = r.ok ? readRoad(await r.json()) : null;
+    if (road && [0, 0.25, 0.5, 0.75].every((s) => { const i = Math.floor(s * lap.n); return nearest(road, lap.x[i], lap.z[i])[1] < OFF_M; })) return road; // else another track of the same name
+  } catch { /* the lap's own line */ }
+  return roadFromLap(lap);
+};
+
 export function start() {
   const p = new URLSearchParams(location.search), id = (k) => (/^[1-9]\d{0,9}$/.test(p.get(k) ?? '') ? Number(p.get(k)) : null);
   let a = id('a'), b = id('b'), stop = () => {};
@@ -47,6 +70,7 @@ export function start() {
     if (two) known(two); else b = null;
     const tels = await Promise.all([one, two].filter(Boolean).map((l) => telOf(l.lapId)));
     if (tels.some((t) => !t)) throw new Error('unreadable telemetry');
+    const road = await roadOf(one.track, one.layout, tels[0]);
     laps.sort((x, y) => x.lapMs - y.lapMs);
     const option = (r, sel) => `<option value="${r.lapId}"${r.lapId === sel ? ' selected' : ''}>${esc(lapTime(r.lapMs))} ${esc(r.name || 'Unnamed driver')}${r.car && r.car !== one.car ? `, ${esc(r.car)}` : ''}</option>`;
     $('a').innerHTML = laps.map((r) => option(r, a)).join(''); $('b').innerHTML = laps.filter((r) => r.lapId !== a).map((r) => option(r, b)).join('') || '<option>No other lap yet</option>';
@@ -56,7 +80,7 @@ export function start() {
     $('board').href = boardUrl({ ...on, all: true });
     history.replaceState(null, '', raceUrl(one, two));
     $('race').hidden = false;
-    stop = play([one, two].filter(Boolean).map((l, i) => ({ name: l.name || 'Unnamed driver', driver: l.driver, lapMs: l.lapMs, tel: tels[i], run: playable(tels[i]) })));
+    stop = play([one, two].filter(Boolean).map((l, i) => ({ name: l.name || 'Unnamed driver', driver: l.driver, lapMs: l.lapMs, tel: tels[i], run: playable(tels[i]) })), road);
     return '';
   });
   $('a').onchange = (e) => { a = Number(e.target.value); if (a === b) b = null; load(); };
@@ -66,15 +90,19 @@ export function start() {
 }
 
 /** Plays one or two laps in the page; gives back what ends it. */
-function play(laps) {
+function play(laps, road) {
   const [A, B] = laps, runs = laps.map((l) => l.run), end = Math.max(...runs.map((r) => r.end)), life = new AbortController(), on = (el, ev, fn) => el.addEventListener(ev, fn, { signal: life.signal });
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches, m = B && compareLaps(A.tel, B.tel);
-  const st = { at: 0, speed: 1, near: true, playing: false, last: 0, raf: 0, across: 0 };
-  // the road: halfway between the two laps
-  const same = B && A.run.n === B.run.n, road = { x: smooth(same ? A.run.x.map((v, i) => (v + B.run.x[i]) / 2) : A.run.x, 6), z: smooth(same ? A.run.z.map((v, i) => (v + B.run.z[i]) / 2) : A.run.z, 6) };
+  const st = { at: 0, speed: 1, near: true, turning: false, rot: 0, playing: false, last: 0, raf: 0, across: 0 };
   const box = { x0: Math.min(...road.x), x1: Math.max(...road.x), z0: Math.min(...road.z), z1: Math.max(...road.z) };
   const path = (l, every = 1) => { const p = new Path2D(); for (let i = 0; i < l.x.length; i += every) p.lineTo(l.x[i], l.z[i]); return p; };
-  const roadPath = path(road); roadPath.closePath();
+  const roadPath = path(road), n = road.x.length; roadPath.closePath();
+  const surfacePath = road.left && new Path2D(), edges = road.left && [path(road.left), path(road.right)]; // piece by piece: Suzuka crosses itself
+  if (road.left) for (let i = 0; i < n; i++) { const j = (i + 1) % n, { left: l, right: r } = road; surfacePath.moveTo(l.x[i], l.z[i]); surfacePath.lineTo(l.x[j], l.z[j]); surfacePath.lineTo(r.x[j], r.z[j]); surfacePath.lineTo(r.x[i], r.z[i]); surfacePath.closePath(); }
+  edges?.forEach((e) => e.closePath());
+  const kerbs = [new Path2D(), new Path2D()]; // white and red in turn, as in the app
+  for (const { in: a, out: b } of road.kerbs ?? []) for (let i = 1; i < a.x.length; i++) { const p = kerbs[i % 2]; p.moveTo(a.x[i - 1], a.z[i - 1]); p.lineTo(a.x[i], a.z[i]); p.lineTo(b.x[i], b.z[i]); p.lineTo(b.x[i - 1], b.z[i - 1]); p.closePath(); }
+  const [startAt] = nearest(road, A.run.x[0], A.run.z[0]);
   const lines = runs.map((r) => path(r)), small = path(road, 6); small.closePath();
   const gaps = B ? Array.from({ length: 400 }, (_, i) => gapAt(A.run, B.run, (i / 399) * end)) : null;
 
@@ -99,19 +127,27 @@ function play(laps) {
   function draw() {
     const { c, w, h } = surface($('view')), cars = runs.map(place), far = Math.min((w - 60) / (box.x1 - box.x0 || 1), (h - TOP - 30) / (box.z1 - box.z0 || 1));
     let k = far, cx = (box.x0 + box.x1) / 2, cz = (box.z0 + box.z1) / 2 - (TOP - 30) / 2 / k;
+    { // turning with the first car: its nose up the page, eased while playing
+      const to = st.near && st.turning ? -Math.PI / 2 - cars[0].turn : 0, by = Math.atan2(Math.sin(to - st.rot), Math.cos(to - st.rot));
+      st.rot += st.playing && st.near && st.turning ? by * 0.15 : by;
+    }
+    const cs = Math.cos(st.rot), sn = Math.sin(st.rot), onPage = (x, z) => [x * cs - z * sn, x * sn + z * cs];
     if (st.near) {
-      const apart = cars[1] ? Math.max(Math.abs(cars[0].x - cars[1].x), Math.abs(cars[0].z - cars[1].z) * (w / h)) : 0, both = apart * 1.6 < NEAR.max;
+      const [ax, ay] = cars[1] ? onPage(cars[0].x - cars[1].x, cars[0].z - cars[1].z) : [0, 0], apart = Math.max(Math.abs(ax), Math.abs(ay) * (w / h)), both = apart * 1.6 < NEAR.max;
       const want = Math.max(NEAR.min, Math.min(NEAR.max, both ? apart * 1.6 : NEAR.min));
       st.across = st.across && st.playing ? st.across + (want - st.across) * 0.06 : want;
       k = w / st.across;
       [cx, cz] = both && cars[1] ? [(cars[0].x + cars[1].x) / 2, (cars[0].z + cars[1].z) / 2] : [cars[0].x, cars[0].z];
     }
-    c.save(); c.translate(w / 2, h / 2); c.scale(k, k); c.translate(-cx, -cz);
+    c.save(); c.translate(w / 2, h / 2); c.rotate(st.rot); c.scale(k, k); c.translate(-cx, -cz);
     const wide = Math.max(ROAD_M, 9 / k);
-    c.strokeStyle = '#4a5461'; c.lineWidth = wide + 1.2 / Math.max(k, 1) + 0.5; c.stroke(roadPath); c.strokeStyle = '#262c35'; c.lineWidth = wide; c.stroke(roadPath);
+    if (road.left && st.near) {
+      c.fillStyle = '#262c35'; c.fill(surfacePath); c.strokeStyle = '#4a5461'; c.lineWidth = 1.5 / k; edges.forEach((e) => c.stroke(e));
+      kerbs.forEach((p, i) => { c.fillStyle = i ? '#d8343c' : '#e9ecef'; c.fill(p); });
+    } else { c.strokeStyle = '#4a5461'; c.lineWidth = wide + 1.2 / Math.max(k, 1) + 0.5; c.stroke(roadPath); c.strokeStyle = '#262c35'; c.lineWidth = wide; c.stroke(roadPath); }
     { // the start line, across the road
-      const t = Math.atan2(road.z[3] - road.z[0], road.x[3] - road.x[0]) + Math.PI / 2, r = wide / 2;
-      c.strokeStyle = '#eceeea'; c.lineWidth = Math.max(0.8, 2 / k); c.lineCap = 'butt'; c.beginPath(); c.moveTo(road.x[0] - Math.cos(t) * r, road.z[0] - Math.sin(t) * r); c.lineTo(road.x[0] + Math.cos(t) * r, road.z[0] + Math.sin(t) * r); c.stroke(); c.lineCap = 'round';
+      const j = (startAt + 3) % n, t = Math.atan2(road.z[j] - road.z[startAt], road.x[j] - road.x[startAt]) + Math.PI / 2, r = (road.left && st.near ? Math.hypot(road.left.x[startAt] - road.right.x[startAt], road.left.z[startAt] - road.right.z[startAt]) : wide) / 2, x = road.x[startAt], z = road.z[startAt];
+      c.strokeStyle = '#eceeea'; c.lineWidth = Math.max(0.8, 2 / k); c.lineCap = 'butt'; c.beginPath(); c.moveTo(x - Math.cos(t) * r, z - Math.sin(t) * r); c.lineTo(x + Math.cos(t) * r, z + Math.sin(t) * r); c.stroke(); c.lineCap = 'round';
     }
     if (st.near) lines.forEach((l, i) => { c.globalAlpha = 0.45; c.strokeStyle = COLOURS[i]; c.lineWidth = 1.5 / k; c.stroke(l); c.globalAlpha = 1; });
     for (let i = cars.length - 1; i >= 0; i--) {
@@ -125,7 +161,7 @@ function play(laps) {
     c.restore();
     c.font = '600 15px Barlow, sans-serif'; c.textBaseline = 'middle';
     cars.forEach((s, i) => { // names next to the cars, the one further down the picture below its car
-      const x = w / 2 + (s.x - cx) * k, y = h / 2 + (s.z - cz) * k, low = cars[1] && s.z > cars[1 - i].z, name = laps[i].name, tw = c.measureText(name).width, X = Math.max(6, Math.min(w - tw - 6, x - tw / 2)), Y = y + (low ? 30 : -30);
+      const [px, py] = onPage(s.x - cx, s.z - cz), x = w / 2 + px * k, y = h / 2 + py * k, low = cars[1] && onPage(s.x - cars[1 - i].x, s.z - cars[1 - i].z)[1] > 0, name = laps[i].name, tw = c.measureText(name).width, X = Math.max(6, Math.min(w - tw - 6, x - tw / 2)), Y = y + (low ? 30 : -30);
       c.lineWidth = 4; c.strokeStyle = '#0c0f14'; c.strokeText(name, X, Y); c.fillStyle = COLOURS[i]; c.fillText(name, X, Y);
     });
     if (st.near && w > 560) { // where on the track this is
@@ -164,7 +200,9 @@ function play(laps) {
   const seek = (ms) => { st.at = Math.max(0, Math.min(end, ms)); st.across = 0; label(); draw(); };
 
   seg($('speeds'), SPEEDS.map((s) => [s, `${s}×`]), () => st.speed, (v) => { st.speed = v; });
-  seg($('views'), [[true, 'Follow the cars'], [false, 'Whole track']], () => st.near, (v) => { st.near = v; });
+  seg($('views'), [[true, 'Follow the cars'], [false, 'Whole track']], () => st.near, (v) => { st.near = v; $('turns').hidden = !v; });
+  $('turns').hidden = false;
+  seg($('turns'), [[false, 'North up'], [true, 'Turn with the car']], () => st.turning, (v) => { st.turning = v; });
   on($('play'), 'click', () => run(!st.playing));
   on($('at'), 'input', (e) => seek(Number(e.target.value)));
   on($('stage'), 'click', () => run(!st.playing));

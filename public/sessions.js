@@ -231,8 +231,7 @@ function comboCard(c, laps, summaries) {
       <a href="#/coach?combo=${encodeURIComponent(c.key)}"><button title="Ask the AI coach about your driving here, follow a training plan, get braking points">Coach</button></a>
       ${c.bestLapId && c.idealMs ? `<a href="#/compare?laps=${c.bestLapId}&ref=ideal"><button>Best lap against ideal</button></a>` : ''}
       <span class="spacer"></span>
-      ${invalidIds.length ? `<details class="more-menu"><summary title="More for this car and track" aria-label="More for this car and track">⋯</summary>
-        <div class="more-menu-list"><button class="danger-ghost" data-rm-invalid="${invalidIds.join(',')}" title="Delete the invalid laps of this car and track">Remove invalid laps (${invalidIds.length})</button></div></details>` : ''}
+      ${invalidIds.length ? `<button class="danger-ghost" data-rm-invalid="${invalidIds.join(',')}" title="Delete the invalid laps of this car and track">Remove invalid laps (${invalidIds.length})</button>` : ''}
     </div>
     </div></div>
     ${ms.length ? `<div class="sess-list">${ms.map((m) => sessionRow(m)).join('')}</div>` : ''}

@@ -1,7 +1,7 @@
 {
   "name": "curb-and-apex",
   "productName": "Curb and Apex",
-  "version": "0.15.0-beta.1",
+  "version": "0.16.0-beta.1",
   "description": "Local telemetry & AI coach for Assetto Corsa EVO",
   "type": "module",
   "main": "desktop/main.cjs",
@@ -29,6 +29,7 @@
     "wrangler": "cd leaderboard && npx --yes wrangler@4.160.1",
     "board:schema": "cd leaderboard && npx --yes wrangler@4.160.1 d1 execute acevo-paddock-leaderboard --remote --file schema.sql",
     "site:shared": "node -e \"for (const f of ['public/boardparts.js', 'src/telcodec.js']) fs.copyFileSync(f, 'leaderboard/site/shared/' + path.basename(f))\"",
+    "site:tracks": "node --no-warnings src/tools/site-tracks.js",
     "board:deploy": "cd leaderboard && npx --yes wrangler@4.160.1 deploy"
   },
   "license": "GPL-3.0-or-later",

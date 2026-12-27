@@ -123,6 +123,16 @@ test('laps per day: seven calendar days, today last, and "last 7 days" is their 
   }
 });
 
+test('the drawn circuit has north up and is not mirrored, like every track map', async () => {
+  const { fitProjection } = await import('../public/util.js'), { miniCircuit } = await import('../public/art.js');
+  const { bestLapId } = svc.overview().combos[0], { points } = svc.trackOutline(bestLapId), { x, z } = svc.getResampled(bestLapId).R;
+  const step = Math.max(1, Math.floor(x.length / 240)), every = (a) => a.filter((_, i) => i % step === 0), [sx, sz] = [every(x), every(z)];
+  const P = fitProjection(sx, sz, 1000, 1000, 0, true); // the same points: the outline fits its box to the ones it keeps
+  assert.equal(points.length, sx.length);
+  points.forEach(([px, py], i) => { const [mx, my] = P(sx[i], sz[i]); assert.ok(Math.abs(px - mx) <= 0.51 && Math.abs(py - my) <= 0.51, `point ${i}`); });
+  assert.ok(miniCircuit({ w: 1000, h: 1000, points }).includes(`d="M${points[0].join(' ')}`), 'drawn as it is, without "Flip map"');
+});
+
 // ---------------------------------------------------------------- PL5: next step and recent progress
 test('next step: from the last session, with evidence quoting stored values only', () => {
   const d = svc.dashboard();

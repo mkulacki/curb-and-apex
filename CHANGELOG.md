@@ -5,12 +5,6 @@ All notable changes to Curb & Apex (AC EVO Paddock until 0.13). Newest first.
 ## Unreleased
 
 ### Added
-- **Website: a page for the weekly challenge,** with a countdown, points, seasons of six weeks and the winners of past weeks.
-- **Website: watch two laps race each other** in the browser, on any board (**Watch**): the gap, speed, gear and pedals of both, and a jump to the corners that decided it. Every race has a link to share.
-- **Website: compare any two drivers on a board,** not only with first place, and copy a link to the comparison. The race page now shows the time and speed graphs too.
-- **Website: setups shared with a lap can be downloaded** from the board and the weekly challenge.
-- **Links to the website show their own picture** on Discord and elsewhere: track, car, lap time, driver and the shape of the track.
-- **Discord:** new first places and the weekly challenge can be posted to the project's server.
 - **The circuit on Home is drawn properly:** the road with kerbs at the corners, corner names, a start line, your line coloured by speed (dark is slow, light is fast) and a car lapping at your own pace. Point at the track to see the speed there.
 - **Small track drawings** in Sessions and in the lists on Home, so you recognise a track at a glance.
 - **Achievements are medals:** the ring fills as you get closer, and the metal goes up with each step.
@@ -18,13 +12,32 @@ All notable changes to Curb & Apex (AC EVO Paddock until 0.13). Newest first.
 ### Changed
 - **New graphics in the whole app:** kerb stripes on the page titles, gauges for the scores, bars for the laps of the last 7 days, a picture for each session type on Race, and a drawn car, track or road where a page has nothing to show yet. Cars the game has no picture of get a drawn one.
 - **Tracks:** when the game's files are not found, the page has a button to set the AC EVO folder.
+- Home: **Last 7 days** counts whole days, today included, the same days as its bars.
+
+### Fixed
+- Home: a white dot stood beside the track until the lap animation began.
+- Light theme: ticked checkboxes and the chosen button of a switch were still green from the old look.
+- The pin in the sidebar's **Live** switches stood too high.
+
+## 0.16.0-beta.1
+
+### Added
+- **Website: a page for the weekly challenge,** with a countdown, points, seasons of six weeks and the winners of past weeks.
+- **Website: watch two laps race each other** in the browser, on any board (**Watch**): the gap, speed, gear and pedals of both, and a jump to the corners that decided it. Every race has a link to share.
+- **Website: compare any two drivers on a board,** not only with first place, and copy a link to the comparison. The race page now shows the time and speed graphs too.
+- **Website: setups shared with a lap can be downloaded** from the board and the weekly challenge.
+- **Links to the website show their own picture** on Discord and elsewhere: track, car, lap time, driver and the shape of the track.
+- **Website, race page: turn with the car,** as on a GPS, or keep north up.
+
+### Changed
+- **The track + car menu** (Analysis, Consistency, Error map, Progress, Setup history, Coach) is now on the session page from the start, and on Compare, the Workbench and setup experiments. It used to appear only after you opened one of those pages. Open a page from a session and **This session** takes you back to it.
+- Sessions: **Remove invalid laps** is a button on the card, no longer behind ⋯. The track guide has a button back to its track.
+- **Every track map now has north up,** as on a GPS or Google Maps, in the app and on the website. Until now the app drew them with south up, and the small track pictures were each turned their own way. In the replay, **Heading up** is now called **Turn with the car**.
+- **Website: the race page draws the game's own road and kerbs.** Until now the road was the average of the two laps, which left a break at the finish line when a driver crossed it on another side than where the lap began (seen at Monza).
 
 ### Fixed
 - **Weekly challenge: your best lap of the week counts, also when it is not your personal best.** Until now the app sent only personal bests, so a driver with an older, faster lap was missing from the week's board.
 - **Steam sign-in could end on "Page not found"** since the website went online (2026-12-22).
-- Home: a white dot stood beside the track until the lap animation began.
-- Light theme: ticked checkboxes and the chosen button of a switch were still green from the old look.
-- The pin in the sidebar's **Live** switches stood too high.
 
 ## 0.15.0-beta.1
 

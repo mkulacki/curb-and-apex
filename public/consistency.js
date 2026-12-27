@@ -17,6 +17,7 @@ export async function viewConsistency(view, params, cleanup) {
   const [track, layout, car] = (params.get('combo') || '').split('|');
   const session = params.get('session') || 'all';
   const invalid = params.get('invalid') === '1';
+  const from = params.get('from') ? { from: params.get('from') } : {}; // the session you came from, for the menu on top
   let metric = params.get('metric') || 'timeMs';
   const q = new URLSearchParams({ track, layout, car, session, invalid: invalid ? '1' : '0' });
   let data;
@@ -31,7 +32,7 @@ export async function viewConsistency(view, params, cleanup) {
   for (const [k, t] of Object.entries(data.technique || {})) if (!METRICS.some((m) => m.k === k)) METRICS.push({ k, label: t.label, unit: t.unit, hint: t.def.replace(/\.$/, '') });
   if (!METRICS.some((m) => m.k === metric)) metric = 'timeMs';
   const nav = (patch) => {
-    const p = new URLSearchParams({ combo: params.get('combo'), session, invalid: invalid ? '1' : '0', metric, ...patch });
+    const p = new URLSearchParams({ combo: params.get('combo'), session, invalid: invalid ? '1' : '0', metric, ...from, ...patch });
     location.hash = `#/consistency?${p}`;
   };
 
@@ -92,7 +93,7 @@ export async function viewConsistency(view, params, cleanup) {
   $('#sess').onchange = (e) => nav({ session: e.target.value });
   $('#inv').onchange = (e) => nav({ invalid: e.target.checked ? '1' : '0' });
   if (laps.length < 2) return;
-  $('#metric').onchange = (e) => { metric = e.target.value; drawStrip(); history.replaceState(null, '', `#/consistency?${new URLSearchParams({ combo: params.get('combo'), session, invalid: invalid ? '1' : '0', metric })}`); };
+  $('#metric').onchange = (e) => { metric = e.target.value; drawStrip(); history.replaceState(null, '', `#/consistency?${new URLSearchParams({ combo: params.get('combo'), session, invalid: invalid ? '1' : '0', metric, ...from })}`); };
 
   // ---------------- lap time trend (uPlot)
   const xs = laps.map((_, i) => i + 1);

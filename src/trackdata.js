@@ -114,7 +114,15 @@ export function find(trackName, layoutName) {
 export function mapSvg(trackId, layoutKey) {
   const t = catalog().find((x) => x.id === trackId);
   const l = t?.layouts.find((x) => x.key === layoutKey);
-  return l?.svg ? archive().read(l.svg) : null;
+  return l?.svg ? lineSvg(readSpline(archive(), l.ideal)?.pts) ?? archive().read(l.svg) : null;
+}
+/** The small track picture from the road's line, north up like the big maps (the game's own pictures are turned per track). */
+export function lineSvg(pts) {
+  if (!(pts?.length >= 20)) return null;
+  const xs = pts.map((p) => p.x), zs = pts.map((p) => p.z), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  const k = Math.min(360 / (x1 - x0 || 1), 220 / (z1 - z0 || 1)), every = Math.max(1, Math.floor(pts.length / 700));
+  const d = pts.filter((_, i) => i % every === 0).map((p) => `${(190 + (p.x - (x0 + x1) / 2) * k).toFixed(1)} ${(120 + (p.z - (z0 + z1) / 2) * k).toFixed(1)}`).join('L');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 240"><path d="M${d}Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`;
 }
 
 // ---------------------------------------------------------------- spline files

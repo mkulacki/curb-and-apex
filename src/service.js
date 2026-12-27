@@ -754,7 +754,7 @@ function cornerMarks(combo) {
   } catch { return []; }
 }
 
-// The track drawn from one lap's car positions (x/z), about 240 points in a 0..1000 box, north up as in the game's
+// The track drawn from one lap's car positions (x/z), about 240 points in a 0..1000 box, north up like every track
 // map (z down the page), with the lap's speed (km/h) at each point. null when the lap has no positions (an imported
 // lap without them) or can't be read.
 const OUTLINE_MAX = 200;
@@ -775,7 +775,7 @@ export function trackOutline(lapId, n = 240) {
       const span = Math.max(maxX - minX, maxZ - minZ);
       if (pts.length > 10 && span > 50) { // a lap that went nowhere (or a pit-lane stub) is not a track
         const k = 1000 / span, ox = (1000 - (maxX - minX) * k) / 2, oz = (1000 - (maxZ - minZ) * k) / 2;
-        out = { w: 1000, h: 1000, points: pts.map(([x, z]) => [Math.round(ox + (x - minX) * k), Math.round(oz + (maxZ - z) * k)]), speeds };
+        out = { w: 1000, h: 1000, points: pts.map(([x, z]) => [Math.round(ox + (x - minX) * k), Math.round(oz + (z - minZ) * k)]), speeds };
       }
     }
   } catch { out = null; }

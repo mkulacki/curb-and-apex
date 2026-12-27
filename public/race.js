@@ -150,7 +150,7 @@ export async function viewRace(view, cleanup, params = new URLSearchParams()) {
     if (!tl) return `<div class="pick"><div class="pick-media map" data-open-track><div class="empty-pick"><div>${trackArt()}Choose a track</div></div><button class="small change" data-open-track>Choose track</button></div><div class="pick-body" id="rRecord"></div></div>`;
     const { t, l } = tl;
     return `<div class="pick">
-      <div class="pick-media map" data-open-track style="background:radial-gradient(circle at 50% 40%,#20242a,var(--tile) 70%)">${l.hasMap ? `<img alt="" src="/api/tracks/map?track=${encodeURIComponent(t.id)}&layout=${encodeURIComponent(l.key)}">` : ''}<div class="shade"></div>
+      <div class="pick-media map" data-open-track style="background:radial-gradient(circle at 50% 40%,#20242a,var(--tile) 70%)">${l.hasMap ? `<img alt="" src="/api/tracks/map?v=2&track=${encodeURIComponent(t.id)}&layout=${encodeURIComponent(l.key)}">` : ''}<div class="shade"></div>
         <div class="over"><span class="eyebrow">${esc(t.country || '')}</span><div class="title">${esc(t.name)}</div><div class="badges">${modBadge(t)}<span class="badge">${esc(l.name)}</span>${l.lengthM ? `<span class="badge">${(l.lengthM / 1000).toFixed(2)} km</span>` : ''}${typeof l.modes[st.mode] === 'number' ? `<span class="badge">up to ${l.modes[st.mode]} cars</span>` : ''}${offered(l) ? '' : `<span class="badge bad">not offered for ${esc(mode().label)}</span>`}</div></div>
         <button class="small change" data-open-track>Change track</button></div>
       <div class="pick-body">
